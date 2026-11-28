@@ -1,6 +1,8 @@
 # Portfolio - SvelteKit 🔥
 
-My Personal Portfoio Made Using **Svelte , SvelteKit , GO and TypeScipt** using the Static Adaptor and **SSG**
+My Personal Portfoio Made Using **Svelte 5, SvelteKit and TypeScript**, prerendered with the static adapter and deployed on Cloudflare Pages.
+
+The blog lives at https://blog.akshayk.dev/
 
 ## Features ⭐
 

@@ -1,20 +1,12 @@
+// See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {
 	namespace App {
-		interface Error { }
-		interface Locals { }
-		interface PageData { }
-		interface Platform { }
-		interface Global {
-			__myModule: typeof import('$lib/pics/*');
-		}
+		// interface Error {}
+		// interface Locals {}
+		// interface PageData {}
+		// interface PageState {}
+		// interface Platform {}
 	}
 }
 
-declare module '$lib/pics/*' {
-	const meta: Object[];
-	export default meta;
-}
-
-global.__myModule = require('$lib/pics/*');
-
-export { };
+export {};

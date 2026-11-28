@@ -10,6 +10,14 @@
 			src="https://plausible.akshayk.dev/js/script.js"
 		></script>
 		<title>Akshay Kalathil | Developer Portfolio</title>
+		<script>
+			try {
+				const t = localStorage.getItem('color-theme');
+				if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+					document.documentElement.classList.add('dark');
+				}
+			} catch {}
+		</script>
 		%sveltekit.head%
 	</head>
 

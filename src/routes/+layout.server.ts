@@ -1,11 +1,7 @@
-// +layout.server.js or +layout.server.ts
-export const prerender = true; // or false, depending on your desired prerendering behavior
-export const load = async ({ url }) => {
-	try {
-		return {
-			path: url.pathname
-		};
-	} catch (err) {
-		console.log(err);
-	}
-};
+import type { LayoutServerLoad } from './$types';
+
+export const prerender = true;
+
+export const load: LayoutServerLoad = ({ url }) => ({
+	path: url.pathname
+});

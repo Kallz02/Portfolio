@@ -1,10 +1,10 @@
 <script lang="ts">
-	import insta from '$lib/pics/pro/fin2.webp';
-	import arch from '$lib/pics/pro/tune.webp';
-	import websock from '$lib/pics/pro/fin1.webp';
-	import instadroid from '$lib/pics/pro/zeal.webp';
-	import port from '$lib/pics/pro/lej1.webp';
-	import { lazyLoad } from '$lib/assets/js/lazyLoad';
+	import insta from '#lib/pics/pro/fin2.webp';
+	import arch from '#lib/pics/pro/tune.webp';
+	import websock from '#lib/pics/pro/fin1.webp';
+	import instadroid from '#lib/pics/pro/zeal.webp';
+	import port from '#lib/pics/pro/lej1.webp';
+	import { lazyLoad } from '#lib/assets/js/lazyLoad.js';
 	let projects = [
 		{
 			image: insta,
@@ -89,7 +89,7 @@
 <div class=" overflow-hidden relative bg-[hsla(191, 35%, 85%);]">
 	<!-- <div class=" overflow-hidden relative bg-[hsla(191, 35%, 85%);] dark:bg-[#1A282D]"> -->
 	<div class="flex projcar w-[1750px] animate-marquee overflow-x-clip gap-[2rem]">
-		{#each projects as project}
+		{#each projects as project, i (i)}
 			<a href={project.link} target="_blank" class="cta">
 				<img width="350" class="aspect-video" use:lazyLoad={project.image} alt="ProjectImage" />
 				<!-- <div class="cta__text-column dark:text-[#f2f2f2]"> -->
@@ -105,13 +105,15 @@
 						<h2 class="px-2">{project.title}</h2>
 					</div>
 					<p class="pb-2 pl-2">
-						{#each project.description.split(' | ') as word}
+						{#each project.description.split(' | ') as word, j (j)}
 							<span
 								class="
 					inline-flex items-center gap-1.5 py-1 mr-1 px-2 rounded-full text-xs font-medium
 					{getBadgeClass(word)}
-				  ">{word}</span
+				  "
 							>
+								{word}
+							</span>
 						{/each}
 					</p>
 				</div>
@@ -120,7 +122,7 @@
 	</div>
 
 	<div class="flex absolute top-0 projcar w-[1750px] animate-marquee2 overflow-x-clip gap-[2rem]">
-		{#each projects as project}
+		{#each projects as project, i (i)}
 			<a href={project.link} target="_blank" class="cta">
 				<figure>
 					<img
@@ -135,13 +137,15 @@
 				<div class="text-foreground cta__text-column">
 					<h2 class="px-2">{project.title}</h2>
 					<p class="pb-2 pl-2">
-						{#each project.description.split(' | ') as word}
+						{#each project.description.split(' | ') as word, j (j)}
 							<span
 								class="
 					inline-flex items-center gap-1.5 py-1 mr-1 px-2 rounded-full text-xs font-medium
 					{getBadgeClass(word)}
-				  ">{word}</span
+				  "
 							>
+								{word}
+							</span>
 						{/each}
 					</p>
 				</div>
@@ -161,12 +165,6 @@
 		margin: 0;
 		font-size: 1.5rem;
 		font-weight: 500;
-	}
-
-	@media (min-width<=1111px) {
-		.cta h2 {
-			font-size: 1.8rem;
-		}
 	}
 
 	.lala {

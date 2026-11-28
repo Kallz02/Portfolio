@@ -1,10 +1,10 @@
 <script>
-	import src1 from '$lib/pics/IMG_4296.jpg';
-	import { afterUpdate } from 'svelte';
+	import src1 from '#lib/pics/IMG_4296.jpg';
+	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 
-	let show = false;
-	afterUpdate(() => {
+	let show = $state(false);
+	onMount(() => {
 		show = true;
 	});
 </script>
