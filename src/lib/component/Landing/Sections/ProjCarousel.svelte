@@ -79,7 +79,7 @@
 			case 'SvelteKit':
 				return 'bg-orange-100 text-orange-800 border-orange-800 border ';
 			case 'AI':
-				return 'bg-white/[.1] text-gray-600 dark:text-gray-400 border-gray-800 border ';
+				return 'bg-white/10 text-gray-600 dark:text-gray-400 border-gray-800 border ';
 			default:
 				return 'bg-gray-100 text-gray-800 border-gray-800 border';
 		}
@@ -88,7 +88,7 @@
 
 <div class=" overflow-hidden relative bg-[hsla(191, 35%, 85%);]">
 	<!-- <div class=" overflow-hidden relative bg-[hsla(191, 35%, 85%);] dark:bg-[#1A282D]"> -->
-	<div class="flex projcar w-[1750px] animate-marquee overflow-x-clip gap-[2rem]">
+	<div class="flex projcar w-[1750px] animate-marquee overflow-x-clip gap-8">
 		{#each projects as project, i (i)}
 			<a href={project.link} target="_blank" class="cta">
 				<img width="350" class="aspect-video" use:lazyLoad={project.image} alt="ProjectImage" />
@@ -121,7 +121,7 @@
 		{/each}
 	</div>
 
-	<div class="flex absolute top-0 projcar w-[1750px] animate-marquee2 overflow-x-clip gap-[2rem]">
+	<div class="flex absolute top-0 projcar w-[1750px] animate-marquee2 overflow-x-clip gap-8">
 		{#each projects as project, i (i)}
 			<a href={project.link} target="_blank" class="cta">
 				<figure>

@@ -15,7 +15,7 @@
 	type="button"
 	onclick={toggle}
 	aria-label="Toggle dark mode"
-	class="p-0 text-lg text-gray-500 rounded-lg dark:text-gray-400 hover:bg-gray-100 focus:outline-none dark:hover:bg-gray-700"
+	class="p-0 text-lg text-gray-500 rounded-lg dark:text-gray-400 hover:bg-gray-100 focus:outline-hidden dark:hover:bg-gray-700"
 >
 	<span class="hidden dark:block">
 		<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 32 32">

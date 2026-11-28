@@ -11,18 +11,18 @@
 
 <div class="border-none pg1 section" id="home">
 	<!-- <div -->
-	<!-- 	class="lg:bg-[whitesmoke] dark:bg-[#0f191b] xl:my-8 md:pl-6 2xl:pl-16 lg:border-[0.15rem] border-black 2xl:ml-[4rem] lg:mr-[-0.5rem] xl:mr-[-1rem] rounded-md" -->
+	<!-- 	class="lg:bg-[whitesmoke] dark:bg-[#0f191b] xl:my-8 md:pl-6 2xl:pl-16 lg:border-[0.15rem] border-black 2xl:ml-16 lg:-mr-2 xl:-mr-4 rounded-md" -->
 	<!-- > -->
 
 	<div
-		class=" relative lg:bg-[whitesmoke] lg:dark:bg-muted bg-muted md:pl-8 2xl:pl-[7rem] border-black 2xl:border-b-[0.15rem] 2xl:border-r-[0.1rem] 2xl:border-t-none rounded-md md:rounded-none"
+		class=" relative lg:bg-[whitesmoke] lg:dark:bg-muted bg-muted md:pl-8 2xl:pl-28 border-black 2xl:border-b-[0.15rem] 2xl:border-r-[0.1rem] 2xl:border-t-none rounded-md md:rounded-none"
 	>
 		<div
-			class="h-[3rem] max-w-[30rem] 3xl:max-w-[45rem] text-center rounded-md hidden 2xl:flex bg-custom-background px-[5rem] 3xl:px-[14rem] border-[0.15rem] border-black mx-auto absolute bottom-[-1.5rem]"
+			class="h-12 max-w-120 3xl:max-w-180 text-center rounded-md hidden 2xl:flex bg-custom-background px-20 3xl:px-56 border-[0.15rem] border-black mx-auto absolute -bottom-6"
 		>
 			<div class=" mt-1 text-3xl font-light text-foreground text-center">Professional Work</div>
 		</div>
-		<div class="main-text pt-[1.5rem] md:py-6 pb-4 2xl:pt-[4rem] 3xl:pt-[4rem] dark:text-[#f2f2f2]">
+		<div class="main-text pt-6 md:py-6 pb-4 2xl:pt-16 3xl:pt-16 dark:text-[#f2f2f2]">
 			{#if show}
 				<h1
 					transition:fly={{ x: -200, duration: 800 }}
@@ -68,7 +68,7 @@
 				</div>
 			{/if}
 			<div
-				class="hidden fixed bg-custom-background text-foreground left-0 z-50 flex-col gap-8 py-4 px-5 rounded-r-md border-black 2xl:flex hidden1 bg-[whitesmoke] top-[10rem] border-t-[0.15rem] border-b-[0.15rem] border-r-[0.15rem] 3xl:top-[12.75rem]"
+				class="hidden fixed bg-custom-background text-foreground left-0 z-50 flex-col gap-8 py-4 px-5 rounded-r-md border-black 2xl:flex hidden1 bg-[whitesmoke] top-40 border-t-[0.15rem] border-b-[0.15rem] border-r-[0.15rem] 3xl:top-51"
 			>
 				<a href="https://github.com/Kallz02" target="_blank">
 					<img
@@ -103,7 +103,7 @@
 	>
 		<img
 			src={src1}
-			class="h-full dark:brightness-[98%] rounded-sm md:rounded-0 w-full object-cover"
+			class="h-full dark:brightness-98 rounded-xs md:rounded-0 w-full object-cover"
 			alt="MyPhoto"
 		/>
 	</div>
