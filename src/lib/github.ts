@@ -1,12 +1,15 @@
 /**
- * GitHub data for the Activity section. Runs at build time (prerender, +page.server.ts) and
- * live at the edge (functions/api/github.ts, cached for an hour).
+ * GitHub data for the Activity section — no token, no server.
+ * Runs at build time (prerender via +page.server.ts) and again in the visitor's browser.
  *
- * Every request is time-boxed to 6 s and every step falls back to the matching part of
- * `sampleActivity`, so `loadActivity` never throws.
- * Relative import on purpose: the Cloudflare function bundler does not know the #lib alias.
+ *   contributions  github-contributions-api.jogruber.de (free, CORS-enabled; github.com's own
+ *                  contributions page blocks browsers)
+ *   repos, commits api.github.com (CORS-enabled; 60 unauthenticated calls / hour / visitor IP)
+ *
+ * Every request is time-boxed to 6 s and every part falls back to `sampleActivity`,
+ * so `loadActivity` never throws.
  */
-import { githubUser, sampleActivity, type Activity } from '../data/activity.ts';
+import { githubUser, sampleActivity, type Activity } from '#lib/data/activity.ts';
 
 const TIMEOUT_MS = 6000;
 const DAY_MS = 86_400_000;
@@ -21,8 +24,8 @@ type GhCommit = {
 	commit: { message: string; author: { date: string } };
 };
 
-const UA = { 'User-Agent': 'akshayk.dev-portfolio' };
-let GH_HEADERS: Record<string, string> = { Accept: 'application/vnd.github+json', ...UA };
+// Accept is CORS-safelisted, so browsers send these calls without a preflight.
+const GH_HEADERS = { Accept: 'application/vnd.github+json' };
 
 /** GET a URL as text. Throws on network error, timeout or a non-2xx status. */
 async function getText(
@@ -35,24 +38,17 @@ async function getText(
 	return res.text();
 }
 
-/**
- * Contributions calendar, scraped from the public HTML page (no token needed):
- * every `<td data-date="YYYY-MM-DD" data-level="N">` cell, the "N contributions in the
- * last year" total, and the longest run of consecutive non-zero days.
- */
+/** Contributions calendar for the last year: daily levels (0–4), total and longest streak. */
 async function loadContributions(
 	fetchFn: typeof globalThis.fetch
 ): Promise<Pick<Activity, 'weeks' | 'total' | 'longestStreak' | 'asOf'>> {
-	const html = await getText(fetchFn, `https://github.com/users/${USER}/contributions`, UA);
-
-	const days: ContributionDay[] = [];
-	// Match whole <td …> tags first: attribute order on the page may change.
-	for (const tag of html.match(/<td\b[^>]*>/g) ?? []) {
-		const date = /data-date="(\d{4}-\d{2}-\d{2})"/.exec(tag)?.[1];
-		const level = /data-level="(\d)"/.exec(tag)?.[1];
-		if (date && level !== undefined) days.push({ date, level: Number(level) });
-	}
-	if (days.length < 300) throw new Error(`only ${days.length} contribution days parsed`);
+	const json = JSON.parse(
+		await getText(fetchFn, `https://github-contributions-api.jogruber.de/v4/${USER}?y=last`)
+	) as { total?: { lastYear?: number }; contributions?: ContributionDay[] };
+	const days = (json.contributions ?? []).filter(
+		(d) => d.date <= new Date().toISOString().slice(0, 10)
+	);
+	if (days.length < 300) throw new Error(`only ${days.length} contribution days`);
 
 	days.sort((a, b) => a.date.localeCompare(b.date));
 	const recent = days.slice(-371);
@@ -64,8 +60,7 @@ async function loadContributions(
 	const weeks: number[][] = [];
 	for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
-	const totalMatch = /([\d,]+)\s+contributions?\s+in the last year/i.exec(html);
-	const total = totalMatch ? Number(totalMatch[1].replace(/,/g, '')) : sampleActivity.total;
+	const total = json.total?.lastYear ?? sampleActivity.total;
 
 	let longestStreak = 0;
 	let run = 0;
@@ -152,16 +147,7 @@ function loadLanguages(repos: GhRepo[]): Pick<Activity, 'languages' | 'topLangua
 }
 
 /** Load everything the Activity section needs. Falls back to `sampleActivity` per part. Never throws. */
-export async function loadActivity(
-	fetchFn: typeof globalThis.fetch,
-	token?: string
-): Promise<Activity> {
-	// A token lifts the API limit from 60 to 5,000 requests an hour (shared edge IPs hit 60 fast).
-	GH_HEADERS = {
-		Accept: 'application/vnd.github+json',
-		...UA,
-		...(token ? { Authorization: `Bearer ${token}` } : {})
-	};
+export async function loadActivity(fetchFn: typeof globalThis.fetch): Promise<Activity> {
 	const contributions = await loadContributions(fetchFn).catch(() => null);
 	const repos = await loadRepos(fetchFn).catch((): GhRepo[] => []);
 	const recent = await loadRecent(fetchFn, repos).catch(() => sampleActivity.recent);

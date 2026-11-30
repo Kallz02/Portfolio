@@ -410,6 +410,6 @@ export function duration(e: Entry): string {
 		.join(' ');
 }
 
-// Activity data and its fallback live in activity.ts (no image imports, so the Cloudflare
-// function in functions/api/github.ts can bundle the same loader).
+// Activity data and its fallback live in activity.ts (no image imports, so src/lib/github.ts
+// stays light enough to ship to the browser).
 export { type Activity, sampleActivity } from './activity.ts';

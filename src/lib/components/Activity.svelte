@@ -1,12 +1,13 @@
 <!--
 	04 — Activity. Contribution heatmap, headline stats, language mix and recent commits.
 	`data` comes from `+page.server.ts` (src/lib/server/github.ts) at build time; after load the
-	section swaps in live numbers from /api/github (functions/api/github.ts, edge-cached 1 h).
+	section reloads the same data in the browser (src/lib/github.ts, no token, cached 1 h locally).
 -->
 <script lang="ts">
 	import { prefersReducedMotion, reveal } from '#lib/actions/reveal.ts';
 	import SectionHead from '#lib/components/SectionHead.svelte';
 	import { profile, type Activity } from '#lib/data/site.ts';
+	import { loadActivity } from '#lib/github.ts';
 
 	let { data }: { data: Activity } = $props();
 
@@ -129,12 +130,29 @@
 		return () => io.disconnect();
 	});
 
-	// Live refresh. 404 in `vite dev` / preview (no edge function there) just keeps the build data.
+	// Live refresh in the browser. Cached in localStorage for an hour so reloads don't spend the
+	// visitor's 60 GitHub API calls / hour; any failure keeps the build data.
+	const CACHE_KEY = 'gh-activity';
+	const readCache = (): Activity | null => {
+		try {
+			const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+			return c && Date.now() - c.at < 3_600_000 ? c.data : null;
+		} catch {
+			return null;
+		}
+	};
 	$effect(() => {
-		fetch('/api/github', { signal: AbortSignal.timeout(8000) })
-			.then((r) => (r.ok ? (r.json() as Promise<Activity>) : null))
+		const cached = readCache();
+		(cached ? Promise.resolve(cached) : loadActivity(fetch))
 			.then((fresh) => {
-				if (fresh?.source !== 'github' || !Array.isArray(fresh.weeks)) return;
+				if (fresh.source !== 'github') return;
+				if (!cached) {
+					try {
+						localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: fresh }));
+					} catch {
+						// storage full or blocked: just skip the cache
+					}
+				}
 				const t0 = total;
 				const s0 = streak;
 				live = fresh;

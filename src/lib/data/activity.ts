@@ -1,6 +1,6 @@
 /**
  * Activity section data: its type, the GitHub user, and the sample fallback.
- * Kept free of image imports so functions/api/github.ts can bundle src/lib/server/github.ts.
+ * Kept free of image imports: src/lib/github.ts imports it and runs in the browser too.
  */
 
 export const githubUser = 'Kallz02';
