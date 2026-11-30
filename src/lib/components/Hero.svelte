@@ -355,11 +355,17 @@
 		.portrait {
 			grid-column: 1 / -1;
 		}
+		/* phone: lead with About + photo; the section index comes last */
 		.about {
-			margin-top: 28px;
+			order: 1;
 		}
 		.portrait {
+			order: 2;
 			margin-top: 28px;
+		}
+		.index {
+			order: 3;
+			margin-top: 36px;
 		}
 		.portrait img {
 			height: 260px;

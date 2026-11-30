@@ -3,10 +3,6 @@
  * Lines marked `SAMPLE` are placeholder copy or data waiting for real content (design open item H).
  */
 import photo from '#lib/pics/IMG_4296.jpg';
-import fin from '#lib/pics/pro/fin2.webp';
-import tune from '#lib/pics/pro/tune.webp';
-import zeal from '#lib/pics/pro/zeal.webp';
-import lej from '#lib/pics/pro/lej1.webp';
 import instaReact from '#lib/pics/instaReact-min.png';
 import instang from '#lib/pics/instang-min.png';
 import instadroid from '#lib/pics/instadroid-min.webp';
@@ -25,14 +21,14 @@ export const profile = {
 	roleNote: 'Web, mobile, APIs',
 	email: 'akshay@akshayk.dev',
 	about:
-		'Full-stack developer building web and mobile products with Next.js, Django and Node.js — currently at Fintract Global.',
+		'Software engineer building mobile apps and backend services with Java, Kotlin and Spring Boot — currently at Signify, Bengaluru.',
 	photo,
 	photoAlt: 'Akshay Kalathil',
 	resume: 'https://drive.google.com/file/d/132yDbr5WAJNLiVacQvRx0S4rXtEm4z2Z/view?usp=share_link',
 	status: [
-		{ label: 'Now', value: 'SDE at Fintract Global', live: true },
+		{ label: 'Now', value: 'Asst. Application Software Engineer, Signify', live: true },
 		{ label: 'Focus', value: 'Web · Mobile · APIs' },
-		{ label: 'Stack', value: 'Next.js · Django · Node.js' }
+		{ label: 'Stack', value: 'Java · Kotlin · Spring Boot' }
 	],
 	links: [
 		{ label: 'Email', value: 'akshay@akshayk.dev', href: 'mailto:akshay@akshayk.dev' },
@@ -69,9 +65,12 @@ export const stack: { group: string; tools: string[] }[] = [
 	{ group: 'Frontend', tools: ['Next.js', 'React', 'TypeScript', 'SvelteKit', 'Angular'] },
 	{
 		group: 'Backend',
-		tools: ['Node.js', 'Django', 'Postgres', 'MySQL', 'MongoDB', 'Servlet', 'JSP']
+		tools: ['Spring Boot', 'Node.js', 'Django', 'Postgres', 'MySQL', 'MongoDB', 'Servlet', 'JSP']
 	},
-	{ group: 'Mobile', tools: ['Kotlin', 'Jetpack Compose', 'Java', 'Android Studio', 'XML'] },
+	{
+		group: 'Mobile',
+		tools: ['Kotlin', 'Swift', 'Flutter', 'Jetpack Compose', 'Java', 'Android Studio', 'XML']
+	},
 	{
 		group: 'Languages',
 		tools: ['Python', 'JavaScript', 'Java', 'C/C++', 'Bash', 'Markdown']
@@ -79,20 +78,19 @@ export const stack: { group: string; tools: string[] }[] = [
 	{ group: 'Machine learning', tools: ['Python', 'scikit-learn', 'NumPy', 'Pandas'] },
 	{
 		group: 'Infra & tools',
-		tools: ['Docker', 'Kubernetes', 'AWS', 'Azure', 'Linux', 'Git & GitHub', 'Scrapy']
+		tools: ['Linux', 'Jenkins', 'Docker', 'Kubernetes', 'AWS', 'Azure', 'Git & GitHub', 'Scrapy']
 	}
 ];
 
-/** Tools used daily — shown bright; the rest are gray. SAMPLE */
+/** Tools used daily — shown bright; the rest are gray. Taken from the current Signify role's LinkedIn tags. */
 export const dailyTools = new Set([
-	'Next.js',
-	'TypeScript',
-	'Node.js',
-	'Django',
-	'MongoDB',
-	'Docker',
-	'Linux',
-	'Python'
+	'Java',
+	'Kotlin',
+	'Swift',
+	'Flutter',
+	'Spring Boot',
+	'Jenkins',
+	'Linux'
 ]);
 
 // ---------------------------------------------------------------------------
@@ -120,87 +118,6 @@ export type Project = {
 };
 
 export const projects: Project[] = [
-	{
-		id: 'fintract',
-		name: 'Fintract Global',
-		sector: 'Fintech',
-		role: 'SDE, Tech team',
-		when: 'May 2023 — Present',
-		thumb: fin,
-		overview:
-			'Fintract Global builds open banking products that help businesses accelerate growth, strengthen their market and grow transaction volume.',
-		did: [
-			'Product screens and flows in Next.js', // SAMPLE
-			'Django services and REST APIs', // SAMPLE
-			'Data models and queries in MongoDB', // SAMPLE
-			'Releases, fixes and performance work' // SAMPLE
-		],
-		tools: [
-			'Next.js',
-			'TypeScript',
-			'Node.js',
-			'Django',
-			'MongoDB',
-			'Docker',
-			'Kubernetes',
-			'AWS',
-			'Python'
-		],
-		links: [
-			{ label: 'fintractglobal.com', href: 'https://fintractglobal.com', primary: true },
-			{ label: 'Open banking', href: 'https://fintractglobal.com/openBanking' }
-		]
-	},
-	{
-		id: 'tuning',
-		name: 'Tuning Thoughts',
-		sector: 'Health',
-		role: 'Full-stack developer',
-		when: '2023',
-		thumb: tune,
-		overview:
-			'Website and content platform for an alternative-medicine practice: classes, products, testimonials and interviews.',
-		did: [
-			'Content-driven React front end', // SAMPLE
-			'Node.js API for classes and products', // SAMPLE
-			'Responsive layouts', // SAMPLE
-			'Deployment and handover' // SAMPLE
-		],
-		tools: ['React', 'Node.js'],
-		links: [{ label: 'tuning-thoughts.com', href: 'https://tuning-thoughts.com', primary: true }]
-	},
-	{
-		id: 'zealyug',
-		name: 'Zealyug',
-		sector: 'Hiring',
-		role: 'Frontend intern',
-		when: 'May — Jun 2023',
-		thumb: zeal,
-		overview: 'A hiring platform that matches candidates to roles through skill-based profiles.', // SAMPLE
-		did: [
-			'React screens for the hiring flow', // SAMPLE
-			'State management with Redux', // SAMPLE
-			'API integration with the Node.js backend' // SAMPLE
-		],
-		tools: ['React', 'Node.js'],
-		links: [{ label: 'zealyug.com', href: 'https://zealyug.com', primary: true }]
-	},
-	{
-		id: 'lejhro',
-		name: 'Lejhro',
-		sector: 'Technology',
-		role: 'Full-stack intern',
-		when: 'May — Aug 2023',
-		thumb: lej,
-		overview: 'Technology consulting company; I worked on its website and backend features.', // SAMPLE
-		did: [
-			'Company website in Next.js', // SAMPLE
-			'Node.js backend features', // SAMPLE
-			'Shipped to production' // SAMPLE
-		],
-		tools: ['Next.js', 'TypeScript', 'Node.js', 'Postgres'],
-		links: [{ label: 'lejhro.com', href: 'https://lejhro.com', primary: true }]
-	},
 	{
 		id: 'instafake',
 		name: 'InstafakeDetect',
@@ -326,8 +243,7 @@ export const defaultProject = projects.findIndex((p) => p.id === 'instafake');
  * Derived from `projects[].tools`; `toolOrder` lets a tool prefer a project. SAMPLE mapping.
  */
 const toolOrder: Record<string, string[]> = {
-	Python: ['instafake', 'fintract'],
-	React: ['tuning', 'zealyug', 'instafake']
+	Python: ['instafake']
 };
 export const toolProjects: Record<string, number[]> = {};
 for (const { tools } of stack) {
@@ -412,75 +328,36 @@ export const timeline: Entry[] = [
 		link: { label: 'vit.ac.in', href: 'https://vit.ac.in' }
 	},
 	{
-		org: 'Formi',
-		title: 'Marketing intern',
+		org: 'Signify',
+		title: 'Development Intern',
 		kind: 'work',
 		tag: 'Internship',
-		start: '2022-04',
-		end: '2022-07',
-		logo: '/exp/formi.png',
+		start: '2024-07',
+		end: '2025-06',
+		logo: '/exp/signify.jpg',
 		facts: [
-			['Team', 'Marketing'],
 			['Type', 'Internship'],
-			['Domain', 'Growth']
+			['Location', 'Bengaluru · On-site']
 		],
-		chips: ['Growth', 'Content'],
-		points: ['Campaign and content work', 'Growth experiments'] // SAMPLE
+		chips: [],
+		points: [],
+		link: { label: 'signify.com', href: 'https://www.signify.com' }
 	},
 	{
-		org: 'Zealyug',
-		title: 'Frontend intern',
-		kind: 'work',
-		tag: 'Internship',
-		start: '2023-05',
-		end: '2023-06',
-		logo: '/exp/zeal.jpeg',
-		facts: [
-			['Team', 'Frontend'],
-			['Type', 'Internship'],
-			['Domain', 'Hiring platform']
-		],
-		chips: ['React', 'Redux', 'Node.js', 'MongoDB'],
-		points: ['React screens for the hiring flow', 'State management with Redux', 'API integration'], // SAMPLE
-		link: { label: 'zealyug.com', href: 'https://zealyug.com' }
-	},
-	{
-		org: 'Lejhro',
-		title: 'Full-stack intern',
-		kind: 'work',
-		tag: 'Internship',
-		start: '2023-05',
-		end: '2023-08',
-		logo: '/exp/lej.png',
-		facts: [
-			['Team', 'Engineering'],
-			['Type', 'Internship'],
-			['Domain', 'Technology consulting']
-		],
-		chips: ['Next.js', 'Node.js'],
-		points: ['Company website in Next.js', 'Node.js backend features', 'Shipped to production'], // SAMPLE
-		link: { label: 'lejhro.com', href: 'https://lejhro.com' }
-	},
-	{
-		org: 'Fintract Global',
-		title: 'SDE, Tech team',
+		org: 'Signify',
+		title: 'Assistant Application Software Engineer',
 		kind: 'work',
 		tag: 'Full-time',
-		start: '2023-05',
+		start: '2025-06',
 		end: null,
-		logo: '/exp/fg.jpg',
+		logo: '/exp/signify.jpg',
 		facts: [
-			['Team', 'Tech team'],
 			['Type', 'Full-time'],
-			['Domain', 'Fintech · open banking']
+			['Location', 'Bengaluru · On-site']
 		],
-		chips: ['Next.js', 'Django', 'Node.js', 'MongoDB'],
-		points: [
-			'Product screens and flows in Next.js',
-			'Django services and REST APIs',
-			'Data models in MongoDB'
-		], // SAMPLE
-		link: { label: 'fintractglobal.com', href: 'https://fintractglobal.com' }
+		chips: ['Java', 'Linux', 'Kotlin', 'Swift', 'Flutter', 'Jenkins', 'Spring Boot', 'Mobile apps'],
+		points: [],
+		link: { label: 'signify.com', href: 'https://www.signify.com' }
 	}
 ];
 
@@ -488,7 +365,7 @@ export const timeline: Entry[] = [
 export const milestones = [
 	{ at: '2018-04', label: 'Class 10' },
 	{ at: '2020-04', label: 'Class 12' },
-	{ at: '2023-05', label: 'First job' },
+	{ at: '2024-07', label: 'First job' },
 	{ at: '2025-07', label: 'M.Tech' }
 ];
 

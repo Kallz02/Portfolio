@@ -275,3 +275,42 @@ export const load: PageServerLoad = async ({ fetch }) => ({ activity: await load
 3. Languages (margin-top 60 px): `<hr class="rule heavy">`, then `.grid12` padding-top 16 px: mono "Languages" at lines 1/3; at lines 3/13 a segmented bar 22 px tall (flex): each segment `flex: {pct}`; colours by order: 1st `--accent`, 2nd `--ink`, 3rd `--gray`, 4th `--soft`, "Other" transparent with 1 px `--ink` border. Under each segment mono "{name} {pct}%" (left-aligned, may overflow into the next segment's space only if needed — use `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`). The bar grows in with `use:reveal={'grow'}`.
 4. Recent (margin-top 60 px): `<hr class="rule heavy">`, mono "Recent" at lines 1/3 (padding-top 16 px). At lines 3/13 a list of `data.recent`: each row is an `<a href={url}>` (new tab), min-height 54 px, soft rule above (ink rule above the first), grid: date mono (lines 3/5 of the parent grid — simplest: inner grid `120px 220px 1fr 80px`), repo 16 px weight 700, message 16 px (ellipsis on one line), and mono accent "Commit" right-aligned. Date format "29 Nov 2026" (`new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })`). Hover: row background `--paper`, message `--accent-text`. Rows reveal with stagger 60 ms.
 5. Mobile: stats become a 3-column row under the heatmap (values 28 px); recent rows stack date + repo on one line and message on the next; hide the "Commit" column.
+
+---
+
+## Task T6 — Header v2 (desktop "running head", mobile "compact bar + menu")
+
+File: `src/lib/components/Header.svelte` (rewrite it completely). Reference images: `design/figcraft/exports-header/desktop-C.png`, `mobile-B.png`, `mobile-X.png` (menu overlay).
+
+Data: `sections` and `profile` from `#lib/data/site.ts`; `prefersReducedMotion` from `#lib/actions/reveal.ts`.
+
+### State and behaviour (both sizes)
+
+- `active` = index into `sections` of the section on screen, or `-1` while the hero (`#top`) is on screen. Compute it with one `IntersectionObserver` on the five section elements (`document.getElementById(s.id)`), `rootMargin: '-40% 0px -55% 0px'`; when none intersects and `window.scrollY < 200`, set `-1`.
+- `progress` (0–1) = `scrollY / (scrollHeight - innerHeight)`, updated on a passive `scroll` listener through `requestAnimationFrame` (keep the current implementation).
+- `go(i)` scrolls to `sections[i]` with `scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })` and sets `location.hash` with `history.replaceState`.
+- Theme toggle: keep the current `toggleTheme()` logic exactly (class `light` on `<html>`, `localStorage 'theme'`, `<meta name="theme-color">`, aria-label "Switch to light theme" / "Switch to dark theme"). The icon is the same half-filled square.
+
+### Desktop (≥ 1024 px) — running head
+
+- `<header>` sticky, `top: 0`, `z-index: 50`, height **60 px**, background `var(--bg)`. Content inside `.wrap`, a single flex row, `align-items: center`, full height.
+- Left: an `<a href="#top">` "AK" — 26 px, weight 700, `letter-spacing: -0.04em`, colour `--ink`. Fixed width 115 px (one grid column + gutter) so the next item starts at the second grid column.
+- Next: the current section — `<span>` number in `--accent-text` + 12 px gap + title in `--ink`, both 26 px weight 700 `letter-spacing: -0.04em`. While `active === -1` show only "Akshay Kalathil" (no number). Wrap this in `{#key active}` with `in:fly={{ y: 12, duration: 250 }}` (duration 0 when reduced motion).
+- Right side (`margin-left: auto`, gap 8 px): mono counter `"{active + 1 || '—'} / 05"` (11 px mono, `--gray`, use the `.mono` class); two 36×36 square buttons "↑" and "↓" (1.5 px `--ink` border, transparent; hover: background `--ink`, colour `--bg`) calling `go(active - 1)` / `go(active + 1)`; "↑" disabled when `active <= 0`, "↓" disabled when `active === sections.length - 1` (disabled → opacity 0.3); `aria-label` "Previous section" / "Next section". Then the 36×36 theme toggle, 8 px gap.
+- Bottom edge: a 1 px `--soft` line across the full viewport width and on top of it a 3 px `--accent` progress bar (`transform: scaleX(progress)`, `transform-origin: left`), absolutely positioned at the bottom of the header.
+
+### Mobile and tablet (< 1024 px) — compact bar + menu
+
+- Same `<header>`, height **52 px**. Row: "AK" (22 px, weight 700) link to `#top`; 24 px gap; current section as mono `.mono.accent` text `"{num} {label}"` (hidden while `active === -1`); `margin-left: auto`; a **Menu** button: 64×40, 1.5 px `--ink` border, transparent, `.mono`-style text "Menu" in `--ink`, `aria-expanded={open}`, `aria-controls="site-menu"`. Hide the ↑ ↓ buttons, counter and toggle at this size (the toggle lives in the menu).
+- Same progress line at the bottom.
+- **Menu overlay** (`{#if open}`): `<div id="site-menu" role="dialog" aria-modal="true" aria-label="Site index">`, `position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto;` padding `0 var(--margin) 40px`. Enter/leave with `transition:fade={{ duration: 200 }}` (0 with reduced motion).
+  - Top row 52 px: "AK" (22 px, 700) and a "Close" button (same style as Menu) on the right. Under it a 2 px `--ink` rule.
+  - Section list: one `<a href="#{id}">` per section, each row min-height 84 px with a 1 px `--soft` bottom border, flex `align-items: center`, gap 24 px: number in `--accent-text` and label in `--ink` (label in `--accent-text` for the active section), both `clamp(36px, 12vw, 48px)` weight 700 `letter-spacing: -0.04em`. Clicking a row: close the menu, then `go(i)` (prevent the default jump).
+  - Then mono "Theme" label (margin-top 32 px) and the 44×44 theme toggle; then mono "Contact" and `profile.email` as a `mailto:` link, 20 px weight 500, underlined.
+  - While open: `document.documentElement.style.overflow = 'hidden'` (restore on close / destroy). Focus the Close button when it opens; return focus to the Menu button when it closes. `Escape` closes it (`svelte:window onkeydown`). Rows reveal with a stagger: each row `in:fly={{ y: 16, duration: 300, delay: i * 40 }}` (0 with reduced motion).
+  - If the viewport grows to ≥ 1024 px while open, close it (`matchMedia('(min-width: 1024px)')` change listener).
+
+### Also
+
+- Remove the old four-column layout entirely.
+- Keep `<header>` as the root element and the `.theme` class name for the toggle button.

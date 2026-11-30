@@ -31,7 +31,7 @@
 	--page-max: 1440px;
 	--margin: 40px;
 	--gutter: 20px;
-	--header-h: 86px;
+	--header-h: 60px;
 
 	--ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 	color-scheme: dark;
@@ -60,7 +60,7 @@ html.light {
 @media (max-width: 1023px) {
 	:root {
 		--margin: 24px;
-		--header-h: 64px;
+		--header-h: 52px;
 	}
 }
 @media (max-width: 639px) {

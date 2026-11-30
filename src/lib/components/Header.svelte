@@ -1,12 +1,22 @@
+<!--
+	Header — sticky running head (desktop) and compact bar + full-screen index (mobile).
+	Scroll spy + progress line; theme toggle shared by both sizes.
+-->
 <script lang="ts">
+	import { fade, fly } from 'svelte/transition';
 	import { profile, sections } from '#lib/data/site.ts';
+	import { prefersReducedMotion } from '#lib/actions/reveal.ts';
 
-	const year = new Date().getFullYear();
-	const navSections = sections.filter((s) => s.id !== 'contact');
-
-	let active = $state<string>('');
+	/** Index of the section on screen, or -1 while the hero is on screen. */
+	let active = $state(-1);
 	let progress = $state(0);
 	let isLight = $state(false);
+
+	let open = $state(false);
+	let menuBtn = $state<HTMLButtonElement>();
+	let closeBtn = $state<HTMLButtonElement>();
+
+	const total = String(sections.length).padStart(2, '0');
 
 	$effect(() => {
 		if (typeof document === 'undefined') return;
@@ -50,14 +60,24 @@
 					if (e.isIntersecting) visible.add(e.target.id);
 					else visible.delete(e.target.id);
 				}
-				const first = sections.find((s) => visible.has(s.id));
-				if (first) active = first.id;
+				const index = sections.findIndex((s) => visible.has(s.id));
+				if (index >= 0) active = index;
+				else if (window.scrollY < 200) active = -1;
 			},
 			{ rootMargin: '-40% 0px -55% 0px' }
 		);
 		for (const el of els) io.observe(el);
 		return () => io.disconnect();
 	});
+
+	function go(i: number) {
+		const target = sections[i];
+		if (!target || typeof document === 'undefined') return;
+		document
+			.getElementById(target.id)
+			?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+		history.replaceState(null, '', '#' + target.id);
+	}
 
 	function toggleTheme() {
 		isLight = !isLight;
@@ -70,50 +90,178 @@
 		const meta = document.querySelector('meta[name="theme-color"]');
 		if (meta) meta.setAttribute('content', isLight ? '#eeede7' : '#000000');
 	}
+
+	// Lock the page while the menu is open and move focus in / out of it.
+	let wasOpen = false;
+	$effect(() => {
+		if (typeof document === 'undefined') return;
+		if (open) {
+			wasOpen = true;
+			document.documentElement.style.overflow = 'hidden';
+			closeBtn?.focus();
+		} else {
+			document.documentElement.style.overflow = '';
+			if (wasOpen) {
+				wasOpen = false;
+				menuBtn?.focus();
+			}
+		}
+		return () => {
+			document.documentElement.style.overflow = '';
+		};
+	});
+
+	$effect(() => {
+		if (typeof window === 'undefined') return;
+		const mq = matchMedia('(min-width: 1024px)');
+		const onChange = () => {
+			if (mq.matches) open = false;
+		};
+		mq.addEventListener('change', onChange);
+		return () => mq.removeEventListener('change', onChange);
+	});
+
+	function onMenuKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && open) {
+			event.preventDefault();
+			open = false;
+		}
+	}
+
+	function onMenuNav(event: MouseEvent, i: number) {
+		event.preventDefault();
+		open = false;
+		// unlock before scrolling: the lock effect runs after this update
+		if (typeof document !== 'undefined') document.documentElement.style.overflow = '';
+		go(i);
+	}
 </script>
 
+<svelte:window onkeydown={onMenuKeydown} />
+
 <header>
-	<div class="wrap top">
-		<div class="grid12 cells">
-			<div class="cell">
-				<span class="l1">{profile.first} {profile.last}</span>
-				<span class="l2">Portfolio, {year}</span>
-			</div>
-			<div class="cell">
-				<span class="l1">{profile.role}</span>
-				<span class="l2">{profile.roleNote}</span>
-			</div>
-			<div class="cell">
-				<span class="l1">Index</span>
-				<span class="l2">
-					{#each navSections as s, i (s.id)}{#if i}<span class="sep">,&nbsp;</span>{/if}<a
-							href={'#' + s.id}
-							class:active={active === s.id}
-						>
-							{s.label}
-						</a>{/each}
-				</span>
-			</div>
-			<div class="cell">
-				<span class="l1">Contact</span>
-				<span class="l2"><a href={'mailto:' + profile.email}>{profile.email}</a></span>
-			</div>
+	<div class="wrap bar">
+		<a class="brand" href="#top">AK</a>
+
+		<div class="current">
+			{#key active}
+				<div class="current-in" in:fly={{ y: 12, duration: prefersReducedMotion() ? 0 : 250 }}>
+					{#if active === -1}
+						<span class="title">{profile.first} {profile.last}</span>
+					{:else}
+						<span class="num">{sections[active].num}</span>
+						<span class="title">{sections[active].label}</span>
+					{/if}
+				</div>
+			{/key}
 		</div>
 
-		<button
-			type="button"
-			class="theme"
-			aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-			onclick={toggleTheme}
-		>
-			<span class="icon" aria-hidden="true"></span>
-		</button>
+		{#if active > -1}
+			<span class="mono accent mobile-current">
+				{sections[active].num}
+				{sections[active].label}
+			</span>
+		{/if}
+
+		<div class="tools">
+			<span class="mono counter">{active >= 0 ? sections[active].num : '—'} / {total}</span>
+			<button
+				type="button"
+				class="arrow"
+				aria-label="Previous section"
+				disabled={active <= 0}
+				onclick={() => go(active - 1)}
+			>
+				↑
+			</button>
+			<button
+				type="button"
+				class="arrow"
+				aria-label="Next section"
+				disabled={active === sections.length - 1}
+				onclick={() => go(active + 1)}
+			>
+				↓
+			</button>
+			<button
+				type="button"
+				class="theme desktop-theme"
+				aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+				onclick={toggleTheme}
+			>
+				<span class="icon" aria-hidden="true"></span>
+			</button>
+
+			<button
+				type="button"
+				class="mono menu-btn"
+				bind:this={menuBtn}
+				aria-expanded={open}
+				aria-controls="site-menu"
+				onclick={() => (open = true)}
+			>
+				Menu
+			</button>
+		</div>
 	</div>
 
-	<div class="wrap bar">
-		<div class="rule"></div>
-		<div class="progress" style:transform="scaleX({progress})"></div>
-	</div>
+	<div class="edge"><div class="progress" style:transform="scaleX({progress})"></div></div>
+
+	{#if open}
+		<div
+			id="site-menu"
+			class="menu"
+			role="dialog"
+			aria-modal="true"
+			aria-label="Site index"
+			transition:fade={{ duration: prefersReducedMotion() ? 0 : 200 }}
+		>
+			<div class="menu-top">
+				<span class="brand">AK</span>
+				<button
+					type="button"
+					class="mono menu-btn close"
+					bind:this={closeBtn}
+					onclick={() => (open = false)}
+				>
+					Close
+				</button>
+			</div>
+
+			<div class="menu-rule"></div>
+
+			<nav class="menu-list" aria-label="Sections">
+				{#each sections as s, i (s.id)}
+					<a
+						href={'#' + s.id}
+						class="menu-row"
+						in:fly={{
+							y: 16,
+							duration: prefersReducedMotion() ? 0 : 300,
+							delay: prefersReducedMotion() ? 0 : i * 40
+						}}
+						onclick={(e) => onMenuNav(e, i)}
+					>
+						<span class="num">{s.num}</span>
+						<span class="label" class:on={active === i}>{s.label}</span>
+					</a>
+				{/each}
+			</nav>
+
+			<span class="mono menu-label">Theme</span>
+			<button
+				type="button"
+				class="theme menu-theme"
+				aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+				onclick={toggleTheme}
+			>
+				<span class="icon" aria-hidden="true"></span>
+			</button>
+
+			<span class="mono menu-label">Contact</span>
+			<a class="menu-email" href={'mailto:' + profile.email}>{profile.email}</a>
+		</div>
+	{/if}
 </header>
 
 <style>
@@ -121,61 +269,126 @@
 		position: sticky;
 		top: 0;
 		z-index: 50;
+		height: 52px;
 		background: var(--bg);
-		min-height: 86px;
-		display: flex;
-		flex-direction: column;
 	}
 
-	.top,
 	.bar {
-		width: 100%; /* flex-column parent + auto margins would otherwise shrink .wrap to content */
-	}
-	.top {
-		position: relative;
-		flex: 1;
-	}
-
-	.cells {
-		padding-top: 24px;
-	}
-
-	.cell {
-		grid-column: span 3;
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		font-size: 15px;
-		line-height: 1.35;
+		align-items: center;
+		height: 100%;
+		gap: 24px;
 	}
 
-	.l1 {
+	.brand {
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: -0.04em;
 		color: var(--ink);
-		font-weight: 500;
 	}
 
-	.l2 {
-		color: var(--gray);
-		font-weight: 400;
+	.tools {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		gap: 8px;
 	}
 
-	.l2 a {
-		transition: color 150ms;
+	/* ---------- Desktop running head ---------- */
+
+	.current,
+	.counter,
+	.arrow,
+	.theme.desktop-theme {
+		display: none; /* .theme.desktop-theme: must outrank the later .theme { display: grid } */
 	}
-	.l2 a:hover,
-	.l2 a.active {
-		color: var(--accent-text);
+
+	@media (min-width: 1024px) {
+		header {
+			height: 60px;
+		}
+
+		.bar {
+			gap: 0;
+		}
+
+		.brand {
+			flex: 0 0 115px;
+			width: 115px;
+			font-size: 26px;
+		}
+
+		.current {
+			display: block;
+			min-width: 0;
+		}
+
+		.current-in {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			font-size: 26px;
+			font-weight: 700;
+			letter-spacing: -0.04em;
+			white-space: nowrap;
+		}
+
+		.current-in .num {
+			color: var(--accent-text);
+		}
+
+		.current-in .title {
+			color: var(--ink);
+		}
+
+		.counter {
+			display: block;
+		}
+
+		.arrow,
+		.theme.desktop-theme {
+			display: grid;
+		}
+
+		.mobile-current,
+		.menu-btn {
+			display: none;
+		}
 	}
-	.sep {
-		color: var(--gray);
+
+	.arrow {
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		place-items: center;
+		border: 1.5px solid var(--ink);
+		background: transparent;
+		color: var(--ink);
+		font-family: var(--font-sans);
+		font-size: 15px;
+		line-height: 1;
+		cursor: pointer;
+		transition:
+			background-color 150ms,
+			color 150ms,
+			opacity 150ms;
 	}
+
+	.arrow:hover:not(:disabled) {
+		background: var(--ink);
+		color: var(--bg);
+	}
+
+	.arrow:disabled {
+		opacity: 0.3;
+		cursor: default;
+	}
+
+	/* ---------- Theme toggle ---------- */
 
 	.theme {
-		position: absolute;
-		top: 22px;
-		right: var(--margin);
-		width: 44px;
-		height: 44px;
+		width: 36px;
+		height: 36px;
 		padding: 0;
 		display: grid;
 		place-items: center;
@@ -187,6 +400,7 @@
 			background-color 150ms,
 			color 150ms;
 	}
+
 	.theme:hover {
 		background: var(--ink);
 		color: var(--bg);
@@ -198,6 +412,7 @@
 		height: 20px;
 		border: 1.5px solid currentColor;
 	}
+
 	.icon::before {
 		content: '';
 		position: absolute;
@@ -206,37 +421,123 @@
 		background: currentColor;
 	}
 
-	.bar {
-		position: relative;
+	/* ---------- Mobile menu button ---------- */
+
+	.menu-btn {
+		width: 64px;
+		height: 40px;
+		padding: 0;
+		border: 1.5px solid var(--ink);
+		background: transparent;
+		color: var(--ink);
+		cursor: pointer;
+		transition: background-color 150ms;
 	}
-	.rule {
-		height: 2px;
+
+	.menu-btn:hover {
 		background: var(--ink);
+		color: var(--bg);
 	}
+
+	/* ---------- Bottom progress line ---------- */
+
+	.edge {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 1px;
+		background: var(--soft);
+	}
+
 	.progress {
 		position: absolute;
-		inset: 0 0 auto 0;
-		height: 2px;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 3px;
 		background: var(--accent);
 		transform-origin: left;
 		will-change: transform;
 	}
 
-	@media (max-width: 1023px) {
-		header {
-			min-height: 64px;
-		}
-		.cells {
-			padding-top: 16px;
-		}
-		.cell:not(:first-child) {
-			display: none;
-		}
-		.cell:first-child {
-			grid-column: span 8;
-		}
-		.theme {
-			top: 10px;
-		}
+	/* ---------- Menu overlay ---------- */
+
+	.menu {
+		position: fixed;
+		inset: 0;
+		z-index: 60;
+		background: var(--bg);
+		overflow-y: auto;
+		padding: 0 var(--margin) 40px;
+	}
+
+	.menu-top {
+		height: 52px;
+		display: flex;
+		align-items: center;
+	}
+
+	.menu-top .brand {
+		font-size: 22px;
+	}
+
+	.menu-top .close {
+		margin-left: auto;
+	}
+
+	.menu-rule {
+		height: 2px;
+		background: var(--ink);
+	}
+
+	.menu-list {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.menu-row {
+		min-height: 84px;
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		border-bottom: 1px solid var(--soft);
+		font-size: clamp(36px, 12vw, 48px);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 1;
+	}
+
+	.menu-row .num {
+		color: var(--accent-text);
+	}
+
+	.menu-row .label {
+		color: var(--ink);
+	}
+
+	.menu-row .label.on {
+		color: var(--accent-text);
+	}
+
+	.menu-label {
+		display: block;
+		margin-top: 32px;
+	}
+
+	.menu-theme {
+		width: 44px;
+		height: 44px;
+		margin-top: 10px;
+	}
+
+	.menu-email {
+		display: inline-block;
+		margin-top: 10px;
+		font-size: 20px;
+		font-weight: 500;
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 </style>
