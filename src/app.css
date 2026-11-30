@@ -312,6 +312,17 @@ html.js [data-reveal='pop'].is-in {
 	transform: none;
 }
 
+/* Re-entering from above (scrolling up): come in from the top instead. */
+html.js [data-reveal=''][data-from='top']:not(.is-in) {
+	transform: translateY(-24px);
+}
+html.js [data-reveal='rise'][data-from='top']:not(.is-in) {
+	transform: translateY(-110%);
+}
+html.js [data-reveal='wipe'][data-from='top']:not(.is-in) {
+	clip-path: inset(0 0 100% 0);
+}
+
 /* Underline that draws left → right on hover. Use on text links: <a class="draw">. */
 .draw {
 	background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
@@ -326,6 +337,7 @@ html.js [data-reveal='pop'].is-in {
 
 @media (prefers-reduced-motion: reduce) {
 	html.js [data-reveal],
+	html.js [data-reveal][data-from='top']:not(.is-in),
 	html.js [data-reveal='line'],
 	html.js [data-reveal='grow'],
 	html.js [data-reveal='rise'],

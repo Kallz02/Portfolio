@@ -73,15 +73,8 @@
 	$effect(() => {
 		if (!heatEl) return;
 		heatEl.scrollLeft = heatEl.scrollWidth;
-		const io = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((e) => e.isIntersecting)) {
-					heatOn = true;
-					io.disconnect();
-				}
-			},
-			{ threshold: 0.05, rootMargin: '0px 0px -10% 0px' }
-		);
+		// Fade the cells in each time the heatmap comes into view; reset once it is fully off screen.
+		const io = new IntersectionObserver(([e]) => (heatOn = e.isIntersecting));
 		io.observe(heatEl);
 		return () => io.disconnect();
 	});
@@ -96,7 +89,9 @@
 
 	/** Count the stats from (t0, s0) to the current values over `ms`. */
 	let counted = false;
+	let run = 0; // bumping it stops a tween that is still running
 	function tween(t0: number, s0: number, ms: number) {
+		const id = ++run;
 		if (prefersReducedMotion()) {
 			total = a.total;
 			streak = a.longestStreak;
@@ -104,6 +99,7 @@
 		}
 		const start = performance.now();
 		const tick = (now: number) => {
+			if (id !== run) return;
 			const p = Math.min(1, (now - start) / ms);
 			const e = 1 - Math.pow(1 - p, 3);
 			total = Math.round(t0 + (a.total - t0) * e);
@@ -117,15 +113,18 @@
 		if (!statsEl || prefersReducedMotion()) return;
 		total = 0;
 		streak = 0;
-		const io = new IntersectionObserver(
-			(entries) => {
-				if (!entries.some((e) => e.isIntersecting)) return;
-				io.disconnect();
+		// Count up each time the stats come into view; back to 0 once they are fully off screen.
+		const io = new IntersectionObserver(([e]) => {
+			if (e.isIntersecting && !counted) {
 				counted = true;
 				tween(0, 0, 1200);
-			},
-			{ threshold: 0.25 }
-		);
+			} else if (!e.isIntersecting) {
+				run++;
+				counted = false;
+				total = 0;
+				streak = 0;
+			}
+		});
 		io.observe(statsEl);
 		return () => io.disconnect();
 	});

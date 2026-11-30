@@ -1,9 +1,20 @@
 <script lang="ts">
 	import { profile, sections } from '#lib/data/site.ts';
 	import { parallax } from '#lib/actions/reveal.ts';
+
+	// Replay the entrance each time the hero comes back on screen: while it is fully off screen
+	// `out` sets `animation: none`, and removing it restarts the keyframes.
+	let out = $state(false);
+	let section = $state<HTMLElement>();
+	$effect(() => {
+		if (!section) return;
+		const io = new IntersectionObserver(([e]) => (out = !e.isIntersecting));
+		io.observe(section);
+		return () => io.disconnect();
+	});
 </script>
 
-<section id="top">
+<section id="top" class:out bind:this={section}>
 	<div class="wrap">
 		<div class="nameblock">
 			<h1 use:parallax={0.18}>
@@ -448,5 +459,14 @@
 			border-left: 0;
 			padding-left: 0;
 		}
+	}
+	.out .word,
+	.out .scroll-in,
+	.out .index li,
+	.out .about-copy,
+	.out .buttons,
+	.out .portrait-box,
+	.out .status-cell {
+		animation: none;
 	}
 </style>

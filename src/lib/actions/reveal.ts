@@ -11,25 +11,48 @@ import type { Action } from 'svelte/action';
  *   <img use:reveal={'wipe'} />                 image uncovers bottom → top
  *   <span use:reveal={'pop'} />                 small mark scales in (diamonds, dots)
  *
- * Runs once per element: after it is revealed it stays visible.
+ * Plays every time: an element resets once it has fully left the screen and animates again when
+ * it comes back, from whichever side it re-enters (`data-from="top"` when scrolling up).
  */
 export type RevealKind = 'fade' | 'line' | 'grow' | 'rise' | 'wipe' | 'pop';
 
-export const reveal: Action<HTMLElement, RevealKind | undefined> = (node, kind = 'fade') => {
-	node.dataset.reveal = kind === 'fade' ? '' : kind;
-	const io = new IntersectionObserver(
+// Two observers shared by every revealed element: one shows (10 % bottom margin, so things animate
+// just after they peek in), one hides only once an element is completely off screen.
+// A 'rise' element sits translated inside its .mask, so the mask is what gets observed.
+const owner = new WeakMap<Element, HTMLElement>();
+let showIO: IntersectionObserver | undefined;
+let hideIO: IntersectionObserver | undefined;
+
+function observers(): IntersectionObserver[] {
+	showIO ??= new IntersectionObserver(
 		(entries) => {
-			for (const e of entries) {
-				if (e.isIntersecting) {
-					node.classList.add('is-in');
-					io.disconnect();
-				}
-			}
+			for (const e of entries) if (e.isIntersecting) owner.get(e.target)?.classList.add('is-in');
 		},
 		{ rootMargin: '0px 0px -10% 0px', threshold: 0.05 }
 	);
-	io.observe(node);
-	return { destroy: () => io.disconnect() };
+	hideIO ??= new IntersectionObserver((entries) => {
+		for (const e of entries) {
+			const el = owner.get(e.target);
+			if (!el || e.isIntersecting) continue;
+			el.classList.remove('is-in');
+			el.dataset.from = e.boundingClientRect.bottom <= 0 ? 'top' : 'bottom';
+		}
+	});
+	return [showIO, hideIO];
+}
+
+export const reveal: Action<HTMLElement, RevealKind | undefined> = (node, kind = 'fade') => {
+	node.dataset.reveal = kind === 'fade' ? '' : kind;
+	const target = kind === 'rise' && node.parentElement ? node.parentElement : node;
+	owner.set(target, node);
+	const ios = observers();
+	for (const io of ios) io.observe(target);
+	return {
+		destroy() {
+			for (const io of ios) io.unobserve(target);
+			owner.delete(target);
+		}
+	};
 };
 
 /** True when the visitor asked for reduced motion. Safe to call during SSR (returns false). */
