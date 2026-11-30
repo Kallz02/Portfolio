@@ -92,7 +92,8 @@ async function loadRepos(fetchFn: typeof globalThis.fetch): Promise<GhRepo[]> {
 }
 
 /**
- * The four newest commits by USER across the three most recently pushed repos.
+ * The four newest commits across the three most recently pushed repos (own repos, no author
+ * filter: commits made from an email not linked to GitHub would otherwise be skipped).
  * (Public PushEvents no longer carry commit lists, so this asks each repo directly.)
  */
 async function loadRecent(
@@ -103,7 +104,7 @@ async function loadRecent(
 	const lists = await Promise.all(
 		names.map(async (repo) => {
 			try {
-				const url = `https://api.github.com/repos/${repo}/commits?per_page=4&author=${USER}`;
+				const url = `https://api.github.com/repos/${repo}/commits?per_page=4`;
 				return (JSON.parse(await getText(fetchFn, url, GH_HEADERS)) as GhCommit[]).map((c) => ({
 					sha: c.sha.slice(0, 7),
 					date: c.commit.author.date.slice(0, 10),

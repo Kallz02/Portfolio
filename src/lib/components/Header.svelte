@@ -49,8 +49,9 @@
 	$effect(() => {
 		if (typeof window === 'undefined') return;
 
-		const els = sections
-			.map((s) => document.getElementById(s.id))
+		// The hero (#top) is observed too: while it holds the band the header reads "Home".
+		const els = ['top', ...sections.map((s) => s.id)]
+			.map((id) => document.getElementById(id))
 			.filter((el): el is HTMLElement => el !== null);
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- plain bookkeeping inside the observer, never rendered
 		const visible = new Set<string>();
@@ -61,8 +62,8 @@
 					else visible.delete(e.target.id);
 				}
 				const index = sections.findIndex((s) => visible.has(s.id));
-				if (index >= 0) active = index;
-				else if (window.scrollY < 200) active = -1;
+				if (visible.has('top') || window.scrollY < 200) active = -1;
+				else if (index >= 0) active = index;
 			},
 			{ rootMargin: '-40% 0px -55% 0px' }
 		);
@@ -147,7 +148,7 @@
 			{#key active}
 				<div class="current-in" in:fly={{ y: 12, duration: prefersReducedMotion() ? 0 : 250 }}>
 					{#if active === -1}
-						<span class="title">{profile.first} {profile.last}</span>
+						<span class="title">Home</span>
 					{:else}
 						<span class="num">{sections[active].num}</span>
 						<span class="title">{sections[active].label}</span>
@@ -156,12 +157,9 @@
 			{/key}
 		</div>
 
-		{#if active > -1}
-			<span class="mono accent mobile-current">
-				{sections[active].num}
-				{sections[active].label}
-			</span>
-		{/if}
+		<span class="mono accent mobile-current">
+			{active > -1 ? `${sections[active].num} ${sections[active].label}` : 'Home'}
+		</span>
 
 		<div class="tools">
 			<span class="mono counter">{active >= 0 ? sections[active].num : '—'} / {total}</span>

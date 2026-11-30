@@ -57,6 +57,7 @@
 	.note {
 		margin: 2px 0 0;
 		text-transform: none;
+		overflow-wrap: anywhere; /* long hostnames wrap inside their box */
 	}
 
 	/* ---- three clients ---- */
@@ -104,10 +105,10 @@
 		left: calc(-1 * var(--g));
 		right: 0;
 	}
-	.tick:first-child::after {
+	.tick:nth-child(1)::after {
 		left: 50%;
 	}
-	.tick:last-child::after {
+	.tick:nth-child(3)::after {
 		right: 50%;
 	}
 	/* middle continues down from the bus to the API */
@@ -165,8 +166,22 @@
 			--g: 10px;
 			padding: 16px 14px 22px;
 		}
+		/* phones: clients stack, the bus becomes a single arrow */
+		.clients {
+			grid-template-columns: 1fr;
+		}
 		.client {
-			padding: 10px;
+			padding: 10px 12px;
+		}
+		.connector {
+			display: block;
+			height: 40px;
+		}
+		.tick {
+			display: none;
+		}
+		.arrow {
+			top: 12px;
 		}
 		.api,
 		.model {

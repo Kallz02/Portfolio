@@ -420,6 +420,15 @@
 	.client-note {
 		margin: 2px 0 0;
 		text-transform: none;
+		overflow-wrap: anywhere; /* long hostnames wrap inside their column */
+	}
+	@media (max-width: 639px) {
+		.clients {
+			gap: 12px;
+		}
+		.client-name {
+			font-size: 13px;
+		}
 	}
 	.shot {
 		margin: 0;
