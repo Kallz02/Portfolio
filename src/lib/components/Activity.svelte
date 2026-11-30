@@ -239,8 +239,9 @@
 						{/each}
 					</div>
 					<div class="seglabels" use:reveal style="--d: 500ms">
-						{#each a.languages as lang (lang.name)}
-							<div class="seglabel" style="flex: {lang.pct}">
+						{#each a.languages as lang, i (lang.name)}
+							<div class="seglabel" style="--pct: {lang.pct}">
+								<i class="swatch" style={segStyle(i, lang.name)}></i>
 								<span class="mono">{lang.name} {lang.pct}%</span>
 							</div>
 						{/each}
@@ -420,8 +421,15 @@
 		margin-top: 8px;
 	}
 	.seglabel {
+		flex: var(--pct);
 		min-width: 0;
 		padding-right: 10px;
+	}
+	.swatch {
+		display: none;
+		width: 8px;
+		height: 8px;
+		flex: none;
 	}
 	.seglabel .mono {
 		display: block;
@@ -497,6 +505,41 @@
 		.col-body {
 			grid-column: 3 / 13;
 		}
+		/* Segments get too narrow for their labels: show a wrapped legend with colour keys instead. */
+		.seglabels {
+			flex-wrap: wrap;
+			gap: 8px 16px;
+		}
+		.seglabel {
+			flex: none;
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding-right: 0;
+		}
+		.swatch {
+			display: block;
+		}
+		/* Too narrow for the 4-column commit row: date + repo, message below. */
+		.commit {
+			grid-template-columns: auto 1fr;
+			row-gap: 4px;
+			padding: 10px 0;
+		}
+		.date {
+			grid-column: 1;
+		}
+		.repo {
+			grid-column: 2;
+			text-align: right;
+		}
+		.msg {
+			grid-column: 1 / -1;
+			white-space: normal;
+		}
+		.kind {
+			display: none;
+		}
 	}
 
 	@media (max-width: 639px) {
@@ -517,26 +560,11 @@
 			font-size: 28px;
 		}
 		.stats {
-			gap: 14px;
+			flex-wrap: wrap;
+			gap: 14px 24px;
 		}
-		.commit {
-			grid-template-columns: auto 1fr;
-			row-gap: 4px;
-			padding: 10px 0;
-		}
-		.date {
-			grid-column: 1;
-		}
-		.repo {
-			grid-column: 2;
-			text-align: right;
-		}
-		.msg {
-			grid-column: 1 / -1;
-			white-space: normal;
-		}
-		.kind {
-			display: none;
+		.stat {
+			flex: 1 1 auto;
 		}
 	}
 </style>

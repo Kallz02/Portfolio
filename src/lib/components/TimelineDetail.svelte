@@ -166,9 +166,6 @@
 	.range {
 		grid-column: 2 / 4;
 		grid-row: 2;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 	.title {
 		font-size: 26px;

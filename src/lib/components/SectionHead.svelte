@@ -71,6 +71,8 @@
 		}
 		.title {
 			grid-column: 4 / 13;
+			/* "Capabilities" must fit the 9-column title slot on a 320 px phone */
+			font-size: min(56px, 13vw);
 		}
 		.note {
 			grid-column: 1 / 13;

@@ -82,7 +82,6 @@
 	<div class="wrap">
 		<div class="grid12 footer-row">
 			<span class="copyright">© {year} Akshay Kalathil</span>
-			<span class="colophon">Set in Rethink Sans on a 12-column grid</span>
 			<a class="totop draw" href="#top">Back to top ↑</a>
 		</div>
 	</div>
@@ -223,15 +222,11 @@
 		font-size: 13px;
 	}
 	.copyright {
-		grid-column: 1 / 6;
+		grid-column: 1 / 7;
 		color: var(--band-ink);
 	}
-	.colophon {
-		grid-column: 6 / 10;
-		color: var(--gray);
-	}
 	.totop {
-		grid-column: 10 / 13;
+		grid-column: 7 / 13;
 		justify-self: end;
 		color: var(--band-ink);
 	}
@@ -279,14 +274,7 @@
 			gap: 20px;
 		}
 		.footer-row {
-			row-gap: 6px;
 			padding: 16px 0;
-		}
-		.copyright,
-		.colophon,
-		.totop {
-			grid-column: 1 / -1;
-			justify-self: start;
 		}
 	}
 </style>

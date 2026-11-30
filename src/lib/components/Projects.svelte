@@ -429,6 +429,10 @@
 		.client-name {
 			font-size: 13px;
 		}
+		/* "InstafakeDetect" must fit a 320 px phone */
+		.title {
+			font-size: min(48px, 14vw);
+		}
 	}
 	.shot {
 		margin: 0;
