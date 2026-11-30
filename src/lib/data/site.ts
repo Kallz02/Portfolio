@@ -3,6 +3,7 @@
  * Lines marked `SAMPLE` are placeholder copy or data waiting for real content (design open item H).
  */
 import photo from '#lib/pics/IMG_4296.jpg';
+import { githubUser } from './activity.ts';
 import instaReact from '#lib/pics/instaReact-min.png';
 import instang from '#lib/pics/instang-min.png';
 import instadroid from '#lib/pics/instadroid-min.webp';
@@ -45,7 +46,7 @@ export const profile = {
 		},
 		{ label: 'Writing', value: 'blog.akshayk.dev ↗', href: 'https://blog.akshayk.dev/' }
 	],
-	github: 'Kallz02'
+	github: githubUser
 };
 
 /** Page sections in order. `id` is the element id and the URL hash. */
@@ -321,7 +322,7 @@ export const timeline: Entry[] = [
 		facts: [
 			['Degree', 'Integrated M.Tech'],
 			['Branch', 'Computer Science & Engineering'],
-			['Score', 'CGPA 7.35 (tentative)']
+			['Score', 'CGPA 8.05']
 		],
 		chips: [],
 		points: ['Coursework and projects in CS', 'Built InstafakeDetect during the programme'], // SAMPLE
@@ -409,73 +410,6 @@ export function duration(e: Entry): string {
 		.join(' ');
 }
 
-// ---------------------------------------------------------------------------
-// Activity — fallback used when the GitHub API is unavailable at build time
-// ---------------------------------------------------------------------------
-
-export type Activity = {
-	source: 'github' | 'sample';
-	/** 'YYYY-MM-DD' of the last heatmap cell (build day). */
-	asOf: string;
-	/** 53 weeks × 7 days, each 0–4 (heat level), oldest week first, Sunday first. */
-	weeks: number[][];
-	total: number;
-	longestStreak: number;
-	topLanguage: string;
-	languages: { name: string; pct: number }[];
-	recent: { sha: string; date: string; repo: string; message: string; url: string }[];
-};
-
-function sampleWeeks(): number[][] {
-	let seed = 11;
-	const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-	return Array.from({ length: 53 }, () =>
-		Array.from({ length: 7 }, () => Math.min(4, Math.floor(rnd() * rnd() * 6)))
-	);
-}
-
-export const sampleActivity: Activity = {
-	source: 'sample',
-	asOf: new Date().toISOString().slice(0, 10),
-	weeks: sampleWeeks(),
-	total: 1248,
-	longestStreak: 23,
-	topLanguage: 'TypeScript',
-	languages: [
-		{ name: 'TypeScript', pct: 38 },
-		{ name: 'Python', pct: 24 },
-		{ name: 'JavaScript', pct: 18 },
-		{ name: 'Kotlin', pct: 12 },
-		{ name: 'Other', pct: 8 }
-	],
-	recent: [
-		{
-			sha: 'fe8cbcb',
-			date: '2026-11-29',
-			repo: 'Kallz02/Portfolio',
-			message: 'Upgrade to Tailwind CSS 4 and drop material-tailwind',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: '7a233d6',
-			date: '2026-11-29',
-			repo: 'Kallz02/Portfolio',
-			message: 'Remove blog and email backend, upgrade to Svelte 5 + SvelteKit 3',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: 'ef67291',
-			date: '2024-06-04',
-			repo: 'Kallz02/Portfolio',
-			message: 'Fix responsiveness and new post errors',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: '7c16323',
-			date: '2024-02-24',
-			repo: 'Kallz02/Portfolio',
-			message: 'Some changes',
-			url: 'https://github.com/Kallz02/Portfolio'
-		}
-	]
-};
+// Activity data and its fallback live in activity.ts (no image imports, so the Cloudflare
+// function in functions/api/github.ts can bundle the same loader).
+export { type Activity, sampleActivity } from './activity.ts';

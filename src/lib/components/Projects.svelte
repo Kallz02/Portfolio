@@ -3,12 +3,16 @@
 	Filter state is shared with Capabilities via `projectView` (src/lib/state/projects.svelte.ts).
 -->
 <script lang="ts">
-	import { fly } from 'svelte/transition';
+	import { fade, fly } from 'svelte/transition';
 	import SectionHead from '#lib/components/SectionHead.svelte';
 	import ProjectArch from '#lib/components/ProjectArch.svelte';
 	import { projects } from '#lib/data/site.ts';
-	import { prefersReducedMotion } from '#lib/actions/reveal.ts';
+	import { prefersReducedMotion, reveal } from '#lib/actions/reveal.ts';
 	import { projectView, matches, stepMatch, clearFilter } from '#lib/state/projects.svelte.ts';
+
+	// Panel transitions: no motion at all when the visitor asked for reduced motion.
+	const rm = prefersReducedMotion();
+	const d = (ms: number) => (rm ? 0 : ms);
 
 	const list = $derived(matches());
 	const current = $derived(projects[projectView.active]);
@@ -95,7 +99,9 @@
 					onclick={() => (projectView.active = i)}
 					onkeydown={(e) => onKey(e, i)}
 				>
-					<img class="thumb" src={p.thumb} alt="" loading="lazy" />
+					<span class="thumb-wrap" use:reveal={'wipe'} style="--d: {i * 90}ms">
+						<img class="thumb" src={p.thumb} alt="" loading="lazy" />
+					</span>
 					<span class="meta">
 						<span class="num mono" class:on={i === projectView.active || list.includes(i)}>
 							0{i + 1}
@@ -119,12 +125,16 @@
 			>
 				<div class="left">
 					<p class="mono accent">Case 0{projectView.active + 1} — {current.sector}</p>
-					<h3 class="title">{current.name}</h3>
+					<h3 class="title">
+						<span class="mask">
+							<span in:fly={{ y: d(40), duration: d(600), delay: d(60) }}>{current.name}</span>
+						</span>
+					</h3>
 					<p class="overview">{current.overview}</p>
 
 					<ul class="did">
 						{#each current.did as step, i (step)}
-							<li>
+							<li in:fly|global={{ y: d(12), duration: d(400), delay: d(120 + i * 60) }}>
 								<span class="did-num">0{i + 1}</span>
 								<span>{step}</span>
 							</li>
@@ -146,8 +156,14 @@
 
 					<div class="stack">
 						<span class="mono">Stack</span>
-						{#each current.tools as tool (tool)}
-							<span class="chip" class:on={tool === projectView.filter}>{tool}</span>
+						{#each current.tools as tool, i (tool)}
+							<span
+								class="chip"
+								class:on={tool === projectView.filter}
+								in:fade|global={{ duration: d(300), delay: d(300 + i * 30) }}
+							>
+								{tool}
+							</span>
 						{/each}
 					</div>
 				</div>
@@ -156,16 +172,28 @@
 					{#if current.arch}
 						<ProjectArch arch={current.arch} />
 						<div class="clients">
-							{#each current.arch.clients as client (client.name)}
+							{#each current.arch.clients as client, i (client.name)}
 								{#if client.href}
 									<a class="client" href={client.href} target="_blank" rel="noreferrer">
-										<img class="client-img" src={client.img} alt="" loading="lazy" />
+										<img
+											class="client-img"
+											src={client.img}
+											alt=""
+											loading="lazy"
+											in:fly|global={{ y: d(24), duration: d(600), delay: d(150 + i * 80) }}
+										/>
 										<p class="client-name">{client.name}</p>
 										<p class="mono client-note">{client.note}</p>
 									</a>
 								{:else}
 									<div class="client">
-										<img class="client-img" src={client.img} alt="" loading="lazy" />
+										<img
+											class="client-img"
+											src={client.img}
+											alt=""
+											loading="lazy"
+											in:fly|global={{ y: d(24), duration: d(600), delay: d(150 + i * 80) }}
+										/>
 										<p class="client-name">{client.name}</p>
 										<p class="mono client-note">{client.note}</p>
 									</div>
@@ -174,7 +202,13 @@
 						</div>
 					{:else}
 						<figure class="shot">
-							<img class="shot-img" src={current.thumb} alt="" loading="lazy" />
+							<img
+								class="shot-img"
+								src={current.thumb}
+								alt=""
+								loading="lazy"
+								in:fly|global={{ y: d(24), duration: d(600), delay: d(150) }}
+							/>
 							<figcaption class="mono">{current.when} · {current.role}</figcaption>
 						</figure>
 					{/if}
@@ -249,6 +283,9 @@
 	}
 	.tab.dim {
 		opacity: 0.28;
+	}
+	.thumb-wrap {
+		display: block;
 	}
 	.thumb {
 		display: block;

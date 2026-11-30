@@ -269,12 +269,71 @@ html.js [data-reveal='grow'].is-in {
 	transform: scaleX(1);
 }
 
+/* Variant: text slides up out of a mask. Wrap it: <span class="mask"><span use:reveal={'rise'}>…</span></span> */
+.mask {
+	display: inline-block;
+	overflow: hidden;
+	vertical-align: bottom;
+	/* keep descenders inside the clip without changing line spacing */
+	padding-bottom: 0.14em;
+	margin-bottom: -0.14em;
+}
+html.js [data-reveal='rise'] {
+	display: inline-block;
+	opacity: 1;
+	transform: translateY(110%);
+	transition: transform 900ms var(--ease-out);
+	transition-delay: var(--d, 0ms);
+}
+html.js [data-reveal='rise'].is-in {
+	transform: none;
+}
+/* Variant: an image uncovers from the bottom up. */
+html.js [data-reveal='wipe'] {
+	opacity: 1;
+	clip-path: inset(100% 0 0 0);
+	transition: clip-path 1100ms var(--ease-out);
+	transition-delay: var(--d, 0ms);
+}
+html.js [data-reveal='wipe'].is-in {
+	clip-path: inset(0 0 0 0);
+}
+/* Variant: a small mark scales in with a slight overshoot. */
+html.js [data-reveal='pop'] {
+	opacity: 0;
+	transform: scale(0.3);
+	transition:
+		opacity 300ms var(--ease-out),
+		transform 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
+	transition-delay: var(--d, 0ms);
+}
+html.js [data-reveal='pop'].is-in {
+	opacity: 1;
+	transform: none;
+}
+
+/* Underline that draws left → right on hover. Use on text links: <a class="draw">. */
+.draw {
+	background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0% 1px;
+	transition: background-size 350ms var(--ease-out);
+	text-decoration: none;
+	padding-bottom: 2px;
+}
+.draw:hover,
+.draw:focus-visible {
+	background-size: 100% 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html.js [data-reveal],
 	html.js [data-reveal='line'],
-	html.js [data-reveal='grow'] {
+	html.js [data-reveal='grow'],
+	html.js [data-reveal='rise'],
+	html.js [data-reveal='wipe'],
+	html.js [data-reveal='pop'] {
 		opacity: 1;
 		transform: none;
+		clip-path: none;
 		transition: none;
 	}
 	*,

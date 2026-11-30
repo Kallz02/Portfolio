@@ -4,6 +4,16 @@
 
 	const year = new Date().getFullYear();
 
+	// "Write me." split into per-character reveal steps, grouped per word so a word never breaks mid-way.
+	const words: { c: string; i: number }[][] = [];
+	{
+		let i = 0;
+		for (const word of 'Write me.'.split(' ')) {
+			words.push([...word].map((c) => ({ c, i: i++ })));
+			i += 1; // the space between words keeps its place in the stagger
+		}
+	}
+
 	let copied = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -24,24 +34,36 @@
 		<div class="inner">
 			<span class="mono label">05 — Contact</span>
 
-			<h2 use:reveal>Write me.</h2>
+			<h2 aria-label="Write me.">
+				{#each words as chars, w (w)}
+					<span class="word">
+						{#each chars as { c, i } (i)}
+							<span class="mask" aria-hidden="true">
+								<span use:reveal={'rise'} style="--d: {i * 35}ms">{c}</span>
+							</span>
+						{/each}
+					</span>
+				{/each}
+			</h2>
 
-			<span class="glyph" aria-hidden="true">↗</span>
+			<span class="glyph-wrap" aria-hidden="true" use:reveal={'pop'} style="--d: 400ms">
+				<span class="glyph">↗</span>
+			</span>
 
-			<div class="grid12 emailrow">
+			<div class="grid12 emailrow" use:reveal style="--d: 200ms">
 				<div class="emailcell">
-					<a class="email" href={'mailto:' + profile.email}>{profile.email}</a>
+					<a class="email draw" href={'mailto:' + profile.email}>{profile.email}</a>
 					<button type="button" class="copy" onclick={copyEmail}>
 						{copied ? 'Copied' : 'Copy'}
 					</button>
 				</div>
 
 				<ul class="links">
-					{#each profile.links as link (link.label)}
-						<li>
+					{#each profile.links as link, i (link.label)}
+						<li use:reveal style="--d: {300 + i * 70}ms">
 							<span class="link-label">{link.label}</span>
 							<a
-								class="link-value"
+								class="link-value draw"
 								href={link.href}
 								target={link.href.startsWith('mailto:') ? undefined : '_blank'}
 								rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
@@ -61,7 +83,7 @@
 		<div class="grid12 footer-row">
 			<span class="copyright">© {year} Akshay Kalathil</span>
 			<span class="colophon">Set in Rethink Sans on a 12-column grid</span>
-			<a class="totop" href="#top">Back to top ↑</a>
+			<a class="totop draw" href="#top">Back to top ↑</a>
 		</div>
 	</div>
 </footer>
@@ -86,17 +108,29 @@
 
 	h2 {
 		margin: 15px 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
 		font-size: clamp(72px, 18.6vw, 268px);
 		font-weight: 700;
 		letter-spacing: -0.06em;
 		line-height: 0.84;
 		color: var(--on-accent);
 	}
+	.word {
+		display: inline-flex;
+	}
+	.word + .word {
+		margin-left: 0.24em;
+	}
 
-	.glyph {
+	.glyph-wrap {
 		position: absolute;
 		top: 40px;
 		right: 0;
+		display: block;
+	}
+	.glyph {
 		font-size: 220px;
 		line-height: 1;
 		font-weight: 300;
@@ -125,10 +159,13 @@
 		font-size: clamp(24px, 3.1vw, 44px);
 		font-weight: 500;
 		letter-spacing: -0.03em;
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 6px;
 		color: var(--on-accent);
+		background-size: 0% 2px;
+		padding-bottom: 6px;
+	}
+	.email:hover,
+	.email:focus-visible {
+		background-size: 100% 2px;
 	}
 
 	.copy {
@@ -172,9 +209,6 @@
 		font-size: 15px;
 		font-weight: 500;
 		color: var(--on-accent);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 3px;
 	}
 
 	footer {
@@ -200,9 +234,6 @@
 		grid-column: 10 / 13;
 		justify-self: end;
 		color: var(--band-ink);
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 3px;
 	}
 
 	@media (max-width: 1023px) {
@@ -224,11 +255,14 @@
 		.inner {
 			padding-bottom: 56px;
 		}
-		.glyph {
+		.glyph-wrap {
 			position: static;
 			display: block;
-			font-size: 96px;
 			margin-top: 16px;
+		}
+		.glyph {
+			display: block;
+			font-size: 96px;
 		}
 		.emailrow {
 			margin-top: 32px;

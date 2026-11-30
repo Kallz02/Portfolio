@@ -314,3 +314,69 @@ Data: `sections` and `profile` from `#lib/data/site.ts`; `prefersReducedMotion` 
 
 - Remove the old four-column layout entirely.
 - Keep `<header>` as the root element and the `.theme` class name for the toggle button.
+
+---
+
+## Task T7 — More scroll reveal and motion
+
+New building blocks (already in the codebase; use them, do not re-implement):
+
+- `use:reveal` kinds (from `#lib/actions/reveal.ts`): `'fade'` (default), `'line'`, `'grow'`, plus new:
+  - `'rise'` — text slides up out of a mask. Markup: `<span class="mask"><span use:reveal={'rise'}>Text</span></span>`. The `.mask` class is global. Use it only for single-line or short headings.
+  - `'wipe'` — an image uncovers from the bottom up. Put it on the `<img>` (or its wrapper).
+  - `'pop'` — a small mark scales in. Put it on the mark's wrapper, never on an element that already uses `transform` for layout.
+  - Stagger any of them with `style="--d: {ms}ms"`.
+- `use:parallax={speed}` (from `#lib/actions/reveal.ts`) — hero only.
+- Global class `.draw` — underline that draws left → right on hover. Use on plain text links instead of `text-decoration: underline`.
+- Rules: never put `use:reveal` on an element whose `transform` is used for layout (e.g. the timeline `.bar` already uses `'grow'`; the diamond uses `rotate`). Wrap instead. Everything must still be visible with reduced motion (the CSS handles `use:reveal`; for your own `@keyframes`, wrap them in `@media (prefers-reduced-motion: no-preference)`; for Svelte transitions use `duration: prefersReducedMotion() ? 0 : …`).
+
+### T7a — `Hero.svelte` and `Contact.svelte`
+
+Hero:
+
+1. Add `use:parallax={0.18}` to the `<h1>` (the name). Add `use:parallax={0.32}` to the green "Scroll" block `<a class="scroll">`.
+2. The scroll block: add a load animation — it slides in from the right (`translateX(40px)` → 0, opacity 0 → 1, 800 ms `--ease-out`, delay 350 ms). Because `use:parallax` writes `transform` on that element, put the keyframe animation on its two children (`.scroll-label`, `.scroll-arrow` already animates — keep its bob) or wrap the block's content in an inner `<span class="scroll-in">` and animate that.
+3. Portrait: replace the current `portrait-in` keyframes (fade + scale) with a bottom-up wipe on load: `clip-path: inset(100% 0 0 0)` → `inset(0)`, 1200 ms `--ease-out`, delay 300 ms. Keep the hover scale on the image.
+4. Index list (`.index li`): each item fades and rises in on load (opacity 0, `translateY(12px)` → none, 600 ms), delay `500ms + i * 70ms` (pass `style="--i: {i}"` and use `calc()`).
+5. About text and buttons: fade + rise on load, delay 450 ms and 600 ms.
+6. Status row cells: fade + rise on load, delay `700ms + i * 80ms`.
+7. The "Download PDF ↓" link: use `.draw` instead of the underline styles.
+   All of 3–6 are CSS `@keyframes` inside `@media (prefers-reduced-motion: no-preference)` with `animation-fill-mode: both`.
+
+Contact:
+
+1. "Write me." — split into characters (`[...'Write me.']`), each character in its own `<span class="char">` inside one `.mask` wrapper per word, or simply: render each char as `<span class="mask"><span use:reveal={'rise'} style="--d: {i * 35}ms">{char}</span></span>`. A space character must stay a visible space (use `&nbsp;` or `white-space: pre`). Keep an `aria-label="Write me."` on the `<h2>` and `aria-hidden="true"` on the char spans.
+2. The big "↗" glyph: wrap it so it enters on reveal: `use:reveal={'pop'}` on a wrapper span with `--d: 400ms` (keep the hover rotate on the glyph itself).
+3. The email row: `use:reveal` with `--d: 200ms`. The links list rows: `use:reveal` with `--d: {300 + i * 70}ms`.
+4. Replace the underline styles on `.link-value`, `.email` and `.totop` with the `.draw` class (for `.email` keep it 2 px: add `background-size` overrides `0% 2px` / `100% 2px` in a scoped rule).
+
+### T7b — `Capabilities.svelte`, `Projects.svelte`, `Timeline.svelte`, `Activity.svelte`
+
+Capabilities:
+
+1. Group header: wrap the group title in `<span class="mask"><span use:reveal={'rise'}>…</span></span>`; the `1.x` number gets `use:reveal` with `--d: 60ms`.
+
+Projects:
+
+1. Each project tab button content: wrap the thumbnail `<img>` in a `<span class="thumb-wrap">` (block) and add `use:reveal={'wipe'}` to the wrapper with `--d: {i * 90}ms`. Keep all existing tab behaviour.
+2. Inside the case panel (it is already inside `{#key projectView.active}`):
+   - Title `<h3>`: wrap text in `.mask` with a Svelte `in:fly={{ y: 40, duration: 600, delay: 60 }}` on the inner span (not `use:reveal` — the panel re-mounts on every tab change).
+   - Each `did` list item: `in:fly={{ y: 12, duration: 400, delay: 120 + i * 60 }}`.
+   - Stack chips: `in:fade={{ duration: 300, delay: 300 + i * 30 }}`.
+   - Right column screenshot (`.shot-img`) and each client screenshot: `in:fly={{ y: 24, duration: 600, delay: 150 }}` (clients `150 + i * 80`).
+   - All durations/delays 0 when `prefersReducedMotion()`.
+3. Text links inside the case (none are plain text today) — skip.
+
+Timeline (desktop part only, `.desk`):
+
+1. Year cells (`.yr`): `use:reveal` with `--d: {i * 40}ms`.
+2. Milestone diamonds: wrap each `.diamond` in a `<span class="pop-wrap" use:reveal={'pop'} style="--d: {700 + i * 120}ms">` (block, 14×14). Do NOT put `pop` on `.diamond` (it uses `rotate`).
+3. Logos (`.logo`): `use:reveal` with the same `--d` as their row's bar (`i * 60ms`). The logo uses `transform: translateY(-50%)` for centring — replace that with `top: 6px` so `use:reveal` can own `transform`.
+4. The hint line under the chart: `use:reveal` with `--d: 600ms`.
+
+Activity:
+
+1. Stats (`.stat`): `use:reveal` with `--d: {i * 120}ms`.
+2. The legend: `use:reveal` with `--d: 400ms`.
+3. Language labels row (`.seglabels`): `use:reveal` with `--d: 500ms`.
+4. Recent rows already reveal — keep.

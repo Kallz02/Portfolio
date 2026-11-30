@@ -40,8 +40,10 @@
 
 			<div class="ghead">
 				<div class="gname">
-					<span class="gnum">1.{gi + 1}</span>
-					<span class="gtitle">{g.group}</span>
+					<span class="gnum" use:reveal style="--d: 60ms">1.{gi + 1}</span>
+					<span class="mask">
+						<span class="gtitle" use:reveal={'rise'}>{g.group}</span>
+					</span>
 				</div>
 				<span class="hint mono accent" aria-live="polite">{hint(g.tools)}</span>
 			</div>
@@ -95,6 +97,7 @@
 		gap: 20px;
 	}
 	.gnum {
+		display: inline-block; /* use:reveal animates its transform */
 		font-family: var(--font-mono);
 		font-size: 15px;
 		color: var(--accent-text);

@@ -11,8 +11,10 @@
 <header class="head">
 	<hr class="rule heavy" use:reveal={'line'} />
 	<div class="grid12 row">
-		<span class="num" use:reveal>{num}</span>
-		<h2 class="title" use:reveal style="--d: 80ms">{title}</h2>
+		<span class="num"><span class="mask"><span use:reveal={'rise'}>{num}</span></span></span>
+		<h2 class="title">
+			<span class="mask"><span use:reveal={'rise'} style="--d: 90ms">{title}</span></span>
+		</h2>
 		{#if note}<p class="note" use:reveal style="--d: 160ms">{note}</p>{/if}
 	</div>
 </header>

@@ -102,22 +102,29 @@
 					</div>
 
 					<div class="years" style={`grid-template-columns: repeat(${years.length}, 1fr)`}>
-						{#each years as year (year)}
-							<div class="yr" class:on={selSpan[0] < year + 1 && selSpan[1] > year}>
+						{#each years as year, i (year)}
+							<div
+								class="yr yr-cell"
+								class:on={selSpan[0] < year + 1 && selSpan[1] > year}
+								use:reveal
+								style="--d: {i * 40}ms"
+							>
 								{year}
 							</div>
 						{/each}
 					</div>
 
 					<div class="axis">
-						{#each milestones as m (m.at)}
+						{#each milestones as m, i (m.at)}
 							<button
 								type="button"
 								class="ms"
 								aria-label={m.label}
 								style={`left: ${x(toYear(m.at))}%`}
 							>
-								<span class="diamond" aria-hidden="true"></span>
+								<span class="pop-wrap" use:reveal={'pop'} style="--d: {700 + i * 120}ms">
+									<span class="diamond" aria-hidden="true"></span>
+								</span>
 								<span class="tip">{m.label}</span>
 							</button>
 						{/each}
@@ -145,7 +152,8 @@
 									width="30"
 									height="30"
 									loading="lazy"
-									style={`left: calc(${x(start)}% - 38px)`}
+									use:reveal
+									style={`left: calc(${x(start)}% - 38px); --d: ${i * 60}ms`}
 								/>
 								<div
 									class="bar"
@@ -169,7 +177,7 @@
 						{/each}
 					</div>
 
-					<p class="mono hint">
+					<p class="mono hint" use:reveal style="--d: 600ms">
 						● Click a bar for details · ← → keys move between entries · ◆ Milestones on the year
 						strip
 					</p>
@@ -318,6 +326,17 @@
 		background: var(--accent);
 		color: var(--on-accent);
 	}
+	/* `use:reveal` owns the .yr transition, so keep the fill transition alongside it. */
+	@media (prefers-reduced-motion: no-preference) {
+		.yr.yr-cell {
+			transition:
+				opacity 700ms var(--ease-out),
+				transform 700ms var(--ease-out),
+				background-color 300ms,
+				color 300ms;
+			transition-delay: var(--d, 0ms), var(--d, 0ms), 0ms, 0ms;
+		}
+	}
 	.axis {
 		position: relative;
 		height: 2px;
@@ -340,6 +359,12 @@
 		height: 14px;
 		background: var(--ink);
 		transform: rotate(45deg);
+	}
+	/* pop reveal lives on the wrapper: the diamond's own transform is the rotation. */
+	.pop-wrap {
+		display: block;
+		width: 14px;
+		height: 14px;
 	}
 	.tip {
 		position: absolute;
@@ -385,8 +410,7 @@
 	}
 	.logo {
 		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
+		top: 6px; /* (row 42 - logo 30) / 2; no transform: use:reveal owns it */
 		width: 30px;
 		height: 30px;
 		object-fit: contain;

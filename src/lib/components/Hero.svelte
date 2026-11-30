@@ -1,18 +1,26 @@
 <script lang="ts">
 	import { profile, sections } from '#lib/data/site.ts';
+	import { parallax } from '#lib/actions/reveal.ts';
 </script>
 
 <section id="top">
 	<div class="wrap">
 		<div class="nameblock">
-			<h1>
+			<h1 use:parallax={0.18}>
 				<span class="line"><span class="word" style="--d: 0ms">{profile.first}</span></span>
 				<span class="line"><span class="word" style="--d: 120ms">{profile.last}</span></span>
 			</h1>
 
-			<a class="scroll" href="#capabilities" aria-label="Scroll to Capabilities">
-				<span class="scroll-label">(Scroll)</span>
-				<span class="scroll-arrow" aria-hidden="true">↓</span>
+			<a
+				class="scroll"
+				href="#capabilities"
+				aria-label="Scroll to Capabilities"
+				use:parallax={0.32}
+			>
+				<span class="scroll-in">
+					<span class="scroll-label">(Scroll)</span>
+					<span class="scroll-arrow" aria-hidden="true">↓</span>
+				</span>
 			</a>
 		</div>
 
@@ -24,8 +32,8 @@
 				<span class="mono">Index</span>
 				<nav aria-label="Sections">
 					<ul>
-						{#each sections as s (s.id)}
-							<li>
+						{#each sections as s, i (s.id)}
+							<li style="--i: {i}">
 								<a href={'#' + s.id}>
 									<span class="num">{s.num}</span>
 									<span class="label">{s.label}</span>
@@ -59,18 +67,18 @@
 		<hr class="rule heavy" />
 
 		<div class="grid12 status">
-			{#each profile.status as s (s.label)}
-				<div class="status-cell">
+			{#each profile.status as s, i (s.label)}
+				<div class="status-cell" style="--i: {i}">
 					<span class="mono">{s.label}</span>
 					<span class="value">
 						{#if s.live}<span class="dot" aria-hidden="true">●</span>{/if}{s.value}
 					</span>
 				</div>
 			{/each}
-			<div class="status-cell">
+			<div class="status-cell" style="--i: {profile.status.length}">
 				<span class="mono">Résumé</span>
 				<span class="value">
-					<a class="download" href={profile.resume} target="_blank" rel="noreferrer">
+					<a class="download draw" href={profile.resume} target="_blank" rel="noreferrer">
 						Download PDF ↓
 					</a>
 				</span>
@@ -90,6 +98,8 @@
 	/* ---------- Name block ---------- */
 	.nameblock {
 		position: relative;
+		/* parallax pushes the name down; clip it at the block's bottom so it sinks behind the rule */
+		clip-path: inset(-200px -100vw 0 -100vw);
 		padding-top: 10px;
 	}
 
@@ -139,6 +149,28 @@
 		background: var(--accent);
 		color: var(--on-accent);
 		display: block;
+		overflow: hidden;
+	}
+	.scroll-in {
+		position: absolute;
+		inset: 0;
+		display: block;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.scroll-in {
+			animation: scroll-in 800ms var(--ease-out) both;
+			animation-delay: 350ms;
+		}
+		@keyframes scroll-in {
+			from {
+				opacity: 0;
+				transform: translateX(40px);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
 	}
 	.scroll-label {
 		position: absolute;
@@ -206,6 +238,12 @@
 	.index li {
 		line-height: 34px;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		.index li {
+			animation: fade-rise 600ms var(--ease-out) both;
+			animation-delay: calc(500ms + var(--i, 0) * 70ms);
+		}
+	}
 	.index a {
 		display: inline-flex;
 		align-items: baseline;
@@ -245,6 +283,26 @@
 		flex-wrap: wrap;
 		gap: 12px;
 	}
+	@media (prefers-reduced-motion: no-preference) {
+		.about-copy {
+			animation: fade-rise 600ms var(--ease-out) both;
+			animation-delay: 450ms;
+		}
+		.buttons {
+			animation: fade-rise 600ms var(--ease-out) both;
+			animation-delay: 600ms;
+		}
+		@keyframes fade-rise {
+			from {
+				opacity: 0;
+				transform: translateY(12px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+	}
 
 	.portrait {
 		grid-column: 9 / 13;
@@ -265,16 +323,15 @@
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.portrait-box {
-			animation: portrait-in 1s var(--ease-out) both;
+			animation: portrait-wipe 1200ms var(--ease-out) both;
+			animation-delay: 300ms;
 		}
-		@keyframes portrait-in {
+		@keyframes portrait-wipe {
 			from {
-				opacity: 0;
-				transform: scale(1.04);
+				clip-path: inset(100% 0 0 0);
 			}
 			to {
-				opacity: 1;
-				transform: scale(1);
+				clip-path: inset(0 0 0 0);
 			}
 		}
 	}
@@ -297,6 +354,12 @@
 	.status-cell + .status-cell {
 		border-left: 1px solid var(--soft);
 		padding-left: 12px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.status-cell {
+			animation: fade-rise 600ms var(--ease-out) both;
+			animation-delay: calc(700ms + var(--i, 0) * 80ms);
+		}
 	}
 	.value {
 		margin-top: 4px;
@@ -323,9 +386,7 @@
 		}
 	}
 	.download {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 3px;
+		color: var(--ink);
 	}
 
 	/* ---------- Tablet ---------- */

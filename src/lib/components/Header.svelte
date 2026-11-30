@@ -194,13 +194,14 @@
 
 			<button
 				type="button"
-				class="mono menu-btn"
+				class="menu-btn"
 				bind:this={menuBtn}
+				aria-label="Open menu"
 				aria-expanded={open}
 				aria-controls="site-menu"
 				onclick={() => (open = true)}
 			>
-				Menu
+				<span class="burger" aria-hidden="true"><span></span><span></span></span>
 			</button>
 		</div>
 	</div>
@@ -220,11 +221,12 @@
 				<span class="brand">AK</span>
 				<button
 					type="button"
-					class="mono menu-btn close"
+					class="menu-btn close"
 					bind:this={closeBtn}
+					aria-label="Close menu"
 					onclick={() => (open = false)}
 				>
-					Close
+					<span class="cross" aria-hidden="true"><span></span><span></span></span>
 				</button>
 			</div>
 
@@ -351,8 +353,8 @@
 		}
 
 		.mobile-current,
-		.menu-btn {
-			display: none;
+		header .menu-btn {
+			display: none; /* header .menu-btn outranks the later .menu-btn { display: grid } */
 		}
 	}
 
@@ -424,9 +426,11 @@
 	/* ---------- Mobile menu button ---------- */
 
 	.menu-btn {
-		width: 64px;
+		width: 40px;
 		height: 40px;
 		padding: 0;
+		display: grid;
+		place-items: center;
 		border: 1.5px solid var(--ink);
 		background: transparent;
 		color: var(--ink);
@@ -437,6 +441,51 @@
 	.menu-btn:hover {
 		background: var(--ink);
 		color: var(--bg);
+	}
+
+	/* Icons: two-line burger and an X, drawn with 1.5 px bars in currentColor. */
+	.burger,
+	.cross {
+		position: relative;
+		display: block;
+		width: 18px;
+		height: 12px;
+	}
+	.burger span,
+	.cross span {
+		position: absolute;
+		left: 0;
+		width: 100%;
+		height: 1.5px;
+		background: currentColor;
+		transition: transform 250ms var(--ease-out);
+	}
+	.burger span:first-child {
+		top: 2px;
+	}
+	.burger span:last-child {
+		bottom: 2px;
+		width: 66%;
+	}
+	.menu-btn:hover .burger span:last-child {
+		transform: scaleX(1.5);
+		transform-origin: left;
+	}
+	.cross span {
+		top: 50%;
+		margin-top: -0.75px;
+	}
+	.cross span:first-child {
+		transform: rotate(45deg);
+	}
+	.cross span:last-child {
+		transform: rotate(-45deg);
+	}
+	.menu-btn:hover .cross span:first-child {
+		transform: rotate(135deg);
+	}
+	.menu-btn:hover .cross span:last-child {
+		transform: rotate(45deg);
 	}
 
 	/* ---------- Bottom progress line ---------- */

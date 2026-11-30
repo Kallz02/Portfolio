@@ -1,6 +1,7 @@
 <!--
 	04 — Activity. Contribution heatmap, headline stats, language mix and recent commits.
-	`data` comes from `+page.server.ts` (src/lib/server/github.ts) at build time.
+	`data` comes from `+page.server.ts` (src/lib/server/github.ts) at build time; after load the
+	section swaps in live numbers from /api/github (functions/api/github.ts, edge-cached 1 h).
 -->
 <script lang="ts">
 	import { prefersReducedMotion, reveal } from '#lib/actions/reveal.ts';
@@ -8,6 +9,10 @@
 	import { profile, type Activity } from '#lib/data/site.ts';
 
 	let { data }: { data: Activity } = $props();
+
+	/** Live data from the edge function; until it arrives (or if it fails) the build data shows. */
+	let live = $state<Activity | null>(null);
+	const a = $derived(live ?? data);
 
 	const MONTHS = [
 		'Jan',
@@ -43,12 +48,12 @@
 	// The last cell of the heatmap is `data.asOf` (build day), so cell (w, d) is that many days earlier.
 	// A month label sits on the week that contains the 1st of that month.
 	const monthLabels = $derived.by(() => {
-		const count = data.weeks.length;
+		const count = a.weeks.length;
 		const labels: { week: number; label: string }[] = [];
 		let last = '';
 		for (let w = 0; w < count; w++) {
 			for (let d = 0; d < 7; d++) {
-				const date = new Date(Date.parse(data.asOf) - (count * 7 - 1 - (w * 7 + d)) * DAY);
+				const date = new Date(Date.parse(a.asOf) - (count * 7 - 1 - (w * 7 + d)) * DAY);
 				if (date.getUTCDate() !== 1) continue;
 				const label = MONTHS[date.getUTCMonth()];
 				if (label !== last) {
@@ -88,6 +93,25 @@
 	// svelte-ignore state_referenced_locally
 	let streak = $state(data.longestStreak);
 
+	/** Count the stats from (t0, s0) to the current values over `ms`. */
+	let counted = false;
+	function tween(t0: number, s0: number, ms: number) {
+		if (prefersReducedMotion()) {
+			total = a.total;
+			streak = a.longestStreak;
+			return;
+		}
+		const start = performance.now();
+		const tick = (now: number) => {
+			const p = Math.min(1, (now - start) / ms);
+			const e = 1 - Math.pow(1 - p, 3);
+			total = Math.round(t0 + (a.total - t0) * e);
+			streak = Math.round(s0 + (a.longestStreak - s0) * e);
+			if (p < 1) requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	}
+
 	$effect(() => {
 		if (!statsEl || prefersReducedMotion()) return;
 		total = 0;
@@ -96,15 +120,8 @@
 			(entries) => {
 				if (!entries.some((e) => e.isIntersecting)) return;
 				io.disconnect();
-				const start = performance.now();
-				const tick = (now: number) => {
-					const p = Math.min(1, (now - start) / 1200);
-					const eased = 1 - Math.pow(1 - p, 3);
-					total = Math.round(data.total * eased);
-					streak = Math.round(data.longestStreak * eased);
-					if (p < 1) requestAnimationFrame(tick);
-				};
-				requestAnimationFrame(tick);
+				counted = true;
+				tween(0, 0, 1200);
 			},
 			{ threshold: 0.25 }
 		);
@@ -112,11 +129,27 @@
 		return () => io.disconnect();
 	});
 
-	// svelte-ignore state_referenced_locally
-	const note =
-		data.source === 'github'
+	// Live refresh. 404 in `vite dev` / preview (no edge function there) just keeps the build data.
+	$effect(() => {
+		fetch('/api/github', { signal: AbortSignal.timeout(8000) })
+			.then((r) => (r.ok ? (r.json() as Promise<Activity>) : null))
+			.then((fresh) => {
+				if (fresh?.source !== 'github' || !Array.isArray(fresh.weeks)) return;
+				const t0 = total;
+				const s0 = streak;
+				live = fresh;
+				// Already counted up: glide to the new numbers. Not yet: the observer counts to them.
+				if (counted) tween(t0, s0, 800);
+				else if (prefersReducedMotion()) tween(0, 0, 0);
+			})
+			.catch(() => {});
+	});
+
+	const note = $derived(
+		a.source === 'github'
 			? `Live from github.com/${profile.github} — what I have been building lately.`
-			: 'Sample data — the GitHub API was unavailable when this page was built.';
+			: 'Sample data — the GitHub API was unavailable when this page was built.'
+	);
 </script>
 
 <section id="activity">
@@ -134,13 +167,13 @@
 						<span style="grid-row: 6">Fri</span>
 					</div>
 					<div class="scroll" bind:this={heatEl}>
-						<div class="months" style="grid-template-columns: repeat({data.weeks.length}, 12px)">
+						<div class="months" style="grid-template-columns: repeat({a.weeks.length}, 12px)">
 							{#each monthLabels as m (m.week)}
 								<span class="month" style="grid-column: {m.week + 1}">{m.label}</span>
 							{/each}
 						</div>
 						<div class="grid">
-							{#each data.weeks as week, w (w)}
+							{#each a.weeks as week, w (w)}
 								{#each week as level, d (d)}
 									<span
 										class="cell"
@@ -153,7 +186,7 @@
 					</div>
 				</div>
 
-				<div class="legend mono">
+				<div class="legend mono" use:reveal style="--d: 400ms">
 					<span>Less</span>
 					{#each [0, 1, 2, 3, 4] as level (level)}
 						<span class="key" style="background: var(--heat-{level})"></span>
@@ -163,16 +196,16 @@
 			</div>
 
 			<div class="stats" bind:this={statsEl}>
-				<div class="stat">
+				<div class="stat" use:reveal style="--d: 0ms">
 					<span class="value accent-value">{total.toLocaleString('en-US')}</span>
 					<span class="mono">Contributions in the last year</span>
 				</div>
-				<div class="stat">
+				<div class="stat" use:reveal style="--d: 120ms">
 					<span class="value">{streak} days</span>
 					<span class="mono">Longest streak</span>
 				</div>
-				<div class="stat">
-					<span class="value">{data.topLanguage}</span>
+				<div class="stat" use:reveal style="--d: 240ms">
+					<span class="value">{a.topLanguage}</span>
 					<span class="mono">Most used language</span>
 				</div>
 			</div>
@@ -184,12 +217,12 @@
 				<p class="mono col-label">Languages</p>
 				<div class="col-body">
 					<div class="segbar" use:reveal={'grow'}>
-						{#each data.languages as lang, i (lang.name)}
+						{#each a.languages as lang, i (lang.name)}
 							<div class="seg" style="flex: {lang.pct}; {segStyle(i, lang.name)}"></div>
 						{/each}
 					</div>
-					<div class="seglabels">
-						{#each data.languages as lang (lang.name)}
+					<div class="seglabels" use:reveal style="--d: 500ms">
+						{#each a.languages as lang (lang.name)}
 							<div class="seglabel" style="flex: {lang.pct}">
 								<span class="mono">{lang.name} {lang.pct}%</span>
 							</div>
@@ -204,7 +237,7 @@
 			<div class="grid12 row">
 				<p class="mono col-label">Recent</p>
 				<div class="col-body">
-					{#each data.recent as commit, i (commit.url)}
+					{#each a.recent as commit, i (commit.url)}
 						<a
 							class="commit"
 							href={commit.url}

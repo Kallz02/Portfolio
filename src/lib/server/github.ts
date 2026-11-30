@@ -1,15 +1,16 @@
 /**
- * Build-time GitHub data for the Activity section (design/IMPLEMENTATION.md, task T5).
+ * GitHub data for the Activity section. Runs at build time (prerender, +page.server.ts) and
+ * live at the edge (functions/api/github.ts, cached for an hour).
  *
- * The page is prerendered, so this runs once per build. Every request is time-boxed to 6 s
- * and every step falls back to the matching part of `sampleActivity`, so `loadActivity`
- * never throws and a build never fails because GitHub is slow, rate-limited or offline.
+ * Every request is time-boxed to 6 s and every step falls back to the matching part of
+ * `sampleActivity`, so `loadActivity` never throws.
+ * Relative import on purpose: the Cloudflare function bundler does not know the #lib alias.
  */
-import { profile, sampleActivity, type Activity } from '#lib/data/site.ts';
+import { githubUser, sampleActivity, type Activity } from '../data/activity.ts';
 
 const TIMEOUT_MS = 6000;
 const DAY_MS = 86_400_000;
-const USER = profile.github;
+const USER = githubUser;
 
 type ContributionDay = { date: string; level: number };
 
@@ -20,7 +21,8 @@ type GhCommit = {
 	commit: { message: string; author: { date: string } };
 };
 
-const GH_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-build' };
+const UA = { 'User-Agent': 'akshayk.dev-portfolio' };
+let GH_HEADERS: Record<string, string> = { Accept: 'application/vnd.github+json', ...UA };
 
 /** GET a URL as text. Throws on network error, timeout or a non-2xx status. */
 async function getText(
@@ -41,7 +43,7 @@ async function getText(
 async function loadContributions(
 	fetchFn: typeof globalThis.fetch
 ): Promise<Pick<Activity, 'weeks' | 'total' | 'longestStreak' | 'asOf'>> {
-	const html = await getText(fetchFn, `https://github.com/users/${USER}/contributions`);
+	const html = await getText(fetchFn, `https://github.com/users/${USER}/contributions`, UA);
 
 	const days: ContributionDay[] = [];
 	// Match whole <td …> tags first: attribute order on the page may change.
@@ -150,7 +152,16 @@ function loadLanguages(repos: GhRepo[]): Pick<Activity, 'languages' | 'topLangua
 }
 
 /** Load everything the Activity section needs. Falls back to `sampleActivity` per part. Never throws. */
-export async function loadActivity(fetchFn: typeof globalThis.fetch): Promise<Activity> {
+export async function loadActivity(
+	fetchFn: typeof globalThis.fetch,
+	token?: string
+): Promise<Activity> {
+	// A token lifts the API limit from 60 to 5,000 requests an hour (shared edge IPs hit 60 fast).
+	GH_HEADERS = {
+		Accept: 'application/vnd.github+json',
+		...UA,
+		...(token ? { Authorization: `Bearer ${token}` } : {})
+	};
 	const contributions = await loadContributions(fetchFn).catch(() => null);
 	const repos = await loadRepos(fetchFn).catch((): GhRepo[] => []);
 	const recent = await loadRecent(fetchFn, repos).catch(() => sampleActivity.recent);
