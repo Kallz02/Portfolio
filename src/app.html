@@ -3,25 +3,25 @@
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#000000" />
 		<script
 			defer
 			data-domain="akshayk.dev"
 			src="https://plausible.akshayk.dev/js/script.js"
 		></script>
-		<title>Akshay Kalathil | Developer Portfolio</title>
 		<script>
+			// OLED dark is the default; `light` is opt-in from the header toggle. `js` gates scroll-reveal styles.
+			document.documentElement.classList.add('js');
 			try {
-				const t = localStorage.getItem('color-theme');
-				if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
-					document.documentElement.classList.add('dark');
-				}
+				if (localStorage.getItem('theme') === 'light')
+					document.documentElement.classList.add('light');
 			} catch {}
 		</script>
 		%sveltekit.head%
 	</head>
 
-	<body data-sveltekit-preload-data="hover" class="bg-custom-background">
-		<div>%sveltekit.body%</div>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

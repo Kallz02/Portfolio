@@ -10,3 +10,6 @@ node_modules
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# generated design build output
+design/figcraft/build/
