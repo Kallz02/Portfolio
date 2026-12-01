@@ -12,17 +12,18 @@
 	--ink: #f2f2f0;
 	--gray: #8c8c88;
 	--soft: #222222;
-	--accent: #3fb56a;
-	--accent-text: #3fb56a;
+	/* Celadon fills, spearmint for green text and the heatmap (picked 1 Dec 2026) */
+	--accent: #8fd3c1;
+	--accent-text: #8ee0b5;
 	--on-accent: #000000;
 	--band: #f2f2f0;
 	--band-ink: #000000;
 	--column: rgb(242 242 240 / 0.045);
 	--heat-0: #222222;
-	--heat-1: #3fb56a47;
-	--heat-2: #3fb56a80;
-	--heat-3: #3fb56ac2;
-	--heat-4: #3fb56a;
+	--heat-1: #8ee0b547;
+	--heat-2: #8ee0b580;
+	--heat-3: #8ee0b5c2;
+	--heat-4: #8ee0b5;
 
 	--font-sans: 'Rethink Sans Variable', system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;

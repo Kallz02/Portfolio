@@ -379,7 +379,7 @@
 		color: var(--ink);
 	}
 	.dot {
-		color: var(--accent);
+		color: var(--accent-text);
 		margin-right: 6px;
 	}
 	@media (prefers-reduced-motion: no-preference) {

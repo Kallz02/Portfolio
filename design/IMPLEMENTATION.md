@@ -29,7 +29,7 @@ Design source: `design/figcraft/build_final.py`. Rendered reference images: `des
 | `--ink`                      | main text, rules, outlines                           |
 | `--gray`                     | secondary text                                       |
 | `--soft`                     | soft rules, inactive outlines                        |
-| `--accent`                   | green fills (`#3fb56a` dark / `#0f5132` light)       |
+| `--accent`                   | green fills (`#8fd3c1` dark / `#0f5132` light; dark text uses `#8ee0b5`)       |
 | `--accent-text`              | green text                                           |
 | `--on-accent`                | text on an accent fill                               |
 | `--band`, `--band-ink`       | footer band background / text                        |

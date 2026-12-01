@@ -37,7 +37,7 @@
 	}
 	.num {
 		grid-column: 1 / 3;
-		color: var(--accent);
+		color: var(--accent-text);
 		margin-left: -0.04em;
 	}
 	.title {
