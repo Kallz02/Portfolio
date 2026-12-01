@@ -7,7 +7,7 @@
  *   repos, commits api.github.com (CORS-enabled; 60 unauthenticated calls / hour / visitor IP)
  *
  * Every request is time-boxed to 6 s and every part falls back to `sampleActivity`,
- * so `loadActivity` never throws.
+ * so `loadActivity` never throws. In the browser use `loadActivityCached`.
  */
 import { githubUser, sampleActivity, type Activity } from '#lib/data/activity.ts';
 
@@ -149,8 +149,10 @@ function loadLanguages(repos: GhRepo[]): Pick<Activity, 'languages' | 'topLangua
 
 /** Load everything the Activity section needs. Falls back to `sampleActivity` per part. Never throws. */
 export async function loadActivity(fetchFn: typeof globalThis.fetch): Promise<Activity> {
-	const contributions = await loadContributions(fetchFn).catch(() => null);
-	const repos = await loadRepos(fetchFn).catch((): GhRepo[] => []);
+	const [contributions, repos] = await Promise.all([
+		loadContributions(fetchFn).catch(() => null),
+		loadRepos(fetchFn).catch((): GhRepo[] => [])
+	]);
 	const recent = await loadRecent(fetchFn, repos).catch(() => sampleActivity.recent);
 	let languages: Pick<Activity, 'languages' | 'topLanguage'>;
 	try {
@@ -169,4 +171,30 @@ export async function loadActivity(fetchFn: typeof globalThis.fetch): Promise<Ac
 		languages: languages.languages,
 		recent
 	};
+}
+
+const CACHE_KEY = 'gh-activity';
+const CACHE_MS = 3_600_000;
+
+/**
+ * Browser only. `loadActivity`, cached in localStorage for an hour so reloads don't spend the
+ * visitor's 60 GitHub calls / hour. Resolves `null` when GitHub was unreachable: keep the build data.
+ */
+export async function loadActivityCached(
+	fetchFn: typeof globalThis.fetch
+): Promise<Activity | null> {
+	try {
+		const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
+		if (cached && Date.now() - cached.at < CACHE_MS) return cached.data as Activity;
+	} catch {
+		// unreadable or blocked storage: load fresh
+	}
+	const fresh = await loadActivity(fetchFn);
+	if (fresh.source !== 'github') return null;
+	try {
+		localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: fresh }));
+	} catch {
+		// storage full or blocked: skip the cache
+	}
+	return fresh;
 }

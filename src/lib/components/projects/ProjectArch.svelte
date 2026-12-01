@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
 	import { reveal } from '#lib/actions/reveal.ts';
-	import type { Project } from '#lib/data/site.ts';
+	import type { Project } from '#lib/data/projects.ts';
 
 	let { arch }: { arch: NonNullable<Project['arch']> } = $props();
 </script>

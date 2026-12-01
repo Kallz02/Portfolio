@@ -229,6 +229,36 @@ html.light {
 	color: var(--on-accent);
 }
 
+/* Square outlined icon button (← → ↑ ↓, theme, menu). Set the size with --size. */
+.icon-btn {
+	width: var(--size, 36px);
+	height: var(--size, 36px);
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 1.5px solid var(--ink);
+	background: transparent;
+	color: var(--ink);
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		background-color 150ms,
+		border-color 150ms,
+		color 150ms,
+		opacity 150ms;
+}
+.icon-btn:hover:not(:disabled),
+.icon-btn.filled {
+	background: var(--ink);
+	color: var(--bg);
+}
+.icon-btn:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
 /* ---------- Motion ---------- */
 
 /*

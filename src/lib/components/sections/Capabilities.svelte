@@ -5,7 +5,8 @@
 <script lang="ts">
 	import { reveal } from '#lib/actions/reveal.ts';
 	import SectionHead from '#lib/components/SectionHead.svelte';
-	import { dailyTools, projects, stack, toolProjects } from '#lib/data/site.ts';
+	import { projects, toolProjects } from '#lib/data/projects.ts';
+	import { dailyTools, stack } from '#lib/data/stack.ts';
 	import { openTool } from '#lib/state/projects.svelte.ts';
 
 	let hovered = $state<string | null>(null);
@@ -30,8 +31,7 @@
 <section id="capabilities">
 	<div class="wrap">
 		<SectionHead
-			num="01"
-			title="Capabilities"
+			id="capabilities"
 			note="Bright = daily, gray = used before. Click a tool to open its project; the small number counts them."
 		/>
 

@@ -1,8 +1,11 @@
+<!--
+	05 — Contact. Big "Write me." on the accent band, the email with a copy button, and all links.
+-->
 <script lang="ts">
-	import { profile } from '#lib/data/site.ts';
 	import { reveal } from '#lib/actions/reveal.ts';
+	import { profile, sectionById } from '#lib/data/profile.ts';
 
-	const year = new Date().getFullYear();
+	const section = sectionById('contact');
 
 	// "Write me." split into per-character reveal steps, grouped per word so a word never breaks mid-way.
 	const words: { c: string; i: number }[][] = [];
@@ -29,10 +32,10 @@
 	}
 </script>
 
-<section id="contact">
+<section id={section.id}>
 	<div class="wrap">
 		<div class="inner">
-			<span class="mono label">05 — Contact</span>
+			<span class="mono label">{section.num} — {section.label}</span>
 
 			<h2 aria-label="Write me.">
 				{#each words as chars, w (w)}
@@ -77,15 +80,6 @@
 		</div>
 	</div>
 </section>
-
-<footer>
-	<div class="wrap">
-		<div class="grid12 footer-row">
-			<span class="copyright">© {year} Akshay Kalathil</span>
-			<a class="totop draw" href="#top">Back to top ↑</a>
-		</div>
-	</div>
-</footer>
 
 <style>
 	section {
@@ -210,27 +204,6 @@
 		color: var(--on-accent);
 	}
 
-	footer {
-		background: var(--band);
-		min-height: 72px;
-		display: flex;
-		align-items: center;
-	}
-	.footer-row {
-		width: 100%;
-		align-items: center;
-		font-size: 13px;
-	}
-	.copyright {
-		grid-column: 1 / 7;
-		color: var(--band-ink);
-	}
-	.totop {
-		grid-column: 7 / 13;
-		justify-self: end;
-		color: var(--band-ink);
-	}
-
 	@media (max-width: 1023px) {
 		.glyph {
 			font-size: 140px;
@@ -272,9 +245,6 @@
 			grid-column: 1 / -1;
 			margin-top: 28px;
 			gap: 20px;
-		}
-		.footer-row {
-			padding: 16px 0;
 		}
 	}
 </style>

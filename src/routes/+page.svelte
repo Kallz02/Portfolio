@@ -1,12 +1,13 @@
 <script lang="ts">
-	import Header from '#lib/components/Header.svelte';
-	import Hero from '#lib/components/Hero.svelte';
-	import Capabilities from '#lib/components/Capabilities.svelte';
-	import Projects from '#lib/components/Projects.svelte';
-	import Timeline from '#lib/components/Timeline.svelte';
-	import Activity from '#lib/components/Activity.svelte';
-	import Contact from '#lib/components/Contact.svelte';
-	import { siteDescription, siteTitle } from '#lib/config.js';
+	import Footer from '#lib/components/layout/Footer.svelte';
+	import Header from '#lib/components/layout/Header.svelte';
+	import Activity from '#lib/components/sections/Activity.svelte';
+	import Capabilities from '#lib/components/sections/Capabilities.svelte';
+	import Contact from '#lib/components/sections/Contact.svelte';
+	import Hero from '#lib/components/sections/Hero.svelte';
+	import Projects from '#lib/components/sections/Projects.svelte';
+	import Timeline from '#lib/components/sections/Timeline.svelte';
+	import { siteDescription, siteTitle } from '#lib/config.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -27,6 +28,7 @@
 	<Activity data={data.activity} />
 	<Contact />
 </main>
+<Footer />
 
 <style>
 	.skip {

@@ -1,11 +1,15 @@
 <!--
 	Section heading used by every numbered section:
 	heavy rule, big accent number, big title, small note on the right (desktop) or below (mobile).
+	Number and title come from `sections` in src/lib/data/profile.ts.
 -->
 <script lang="ts">
 	import { reveal } from '#lib/actions/reveal.ts';
+	import { sectionById, type SectionId } from '#lib/data/profile.ts';
 
-	let { num, title, note = '' }: { num: string; title: string; note?: string } = $props();
+	let { id, note = '' }: { id: SectionId; note?: string } = $props();
+
+	const { num, label: title } = $derived(sectionById(id));
 </script>
 
 <header class="head">

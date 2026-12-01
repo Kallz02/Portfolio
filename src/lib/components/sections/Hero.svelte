@@ -1,6 +1,10 @@
+<!--
+	Hero — the big name, section index, about + buttons, portrait and the status strip.
+	The entrance (word rise, wipes, fades) is CSS keyframes and replays each time the hero returns.
+-->
 <script lang="ts">
-	import { profile, sections } from '#lib/data/site.ts';
-	import { parallax } from '#lib/actions/reveal.ts';
+	import { parallax } from '#lib/actions/parallax.ts';
+	import { profile, sections } from '#lib/data/profile.ts';
 
 	// Replay the entrance each time the hero comes back on screen: while it is fully off screen
 	// `out` sets `animation: none`, and removing it restarts the keyframes.

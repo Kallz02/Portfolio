@@ -3,8 +3,9 @@
 -->
 <script lang="ts">
 	import { fade } from 'svelte/transition';
-	import { dateRange, duration } from '#lib/data/site.ts';
-	import type { Entry } from '#lib/data/site.ts';
+	import type { Entry } from '#lib/data/timeline.ts';
+	import { ms } from '#lib/motion.ts';
+	import { dateRange, duration } from '#lib/utils/timeline.ts';
 
 	let {
 		entry,
@@ -22,7 +23,7 @@
 </script>
 
 {#key entry}
-	<article class="panel" in:fade={{ duration: 250 }}>
+	<article class="panel" in:fade={{ duration: ms(250) }}>
 		<div class="head">
 			<img class="logo" src={entry.logo} alt="" width="52" height="52" />
 			<span class="chip on tag">{entry.tag}</span>
@@ -30,7 +31,7 @@
 				<span class="mono count">{index + 1} / {count}</span>
 				<button
 					type="button"
-					class="navbtn"
+					class="icon-btn navbtn"
 					onclick={onprev}
 					disabled={index === 0}
 					aria-label="Previous entry"
@@ -39,7 +40,7 @@
 				</button>
 				<button
 					type="button"
-					class="navbtn filled"
+					class="icon-btn navbtn filled"
 					onclick={onnext}
 					disabled={index === count - 1}
 					aria-label="Next entry"
@@ -133,30 +134,8 @@
 		white-space: nowrap;
 	}
 	.navbtn {
-		width: 44px;
-		height: 44px;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		padding: 0;
+		--size: 44px;
 		font-size: 16px;
-		line-height: 1;
-		border: 1.5px solid var(--ink);
-		background: transparent;
-		color: var(--ink);
-		cursor: pointer;
-		transition:
-			background-color 150ms,
-			color 150ms,
-			opacity 150ms;
-	}
-	.navbtn.filled {
-		background: var(--ink);
-		color: var(--bg);
-	}
-	.navbtn:disabled {
-		opacity: 0.3;
-		cursor: default;
 	}
 	.navbtn:not(:disabled):hover {
 		background: var(--accent);
@@ -238,7 +217,7 @@
 	}
 	@media (max-width: 639px) {
 		.panel {
-			padding: 20px;
+			padding: 18px;
 		}
 		.head {
 			grid-template-columns: 44px minmax(0, 1fr) auto;
@@ -248,17 +227,7 @@
 			height: 44px;
 		}
 		.navbtn {
-			width: 40px;
-			height: 40px;
-		}
-	}
-	@media (max-width: 639px) {
-		.panel {
-			padding: 18px;
-		}
-		.navbtn {
-			width: 36px;
-			height: 36px;
+			--size: 36px;
 		}
 	}
 </style>

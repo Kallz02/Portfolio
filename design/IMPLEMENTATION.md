@@ -1,5 +1,7 @@
 # Portfolio — implementation spec (Direction F, Swiss grid)
 
+> Historical: the build spec used for the November 2026 rebuild. File names and folders have changed since — see "Project structure" in `README.md` for the current layout.
+
 This file tells you exactly what to build. Follow it literally. When something is not covered, pick the simplest option and mention it in your final report.
 
 Design source: `design/figcraft/build_final.py`. Rendered reference images: `design/figcraft/exports/desktop-oled.png`, `desktop-light.png`, `flow-1-hover.png`, `flow-2-click.png`, `mobile-timeline-oled.png`. Look at them if you can read images; every number you need is also written below.
@@ -22,21 +24,21 @@ Design source: `design/figcraft/build_final.py`. Rendered reference images: `des
 
 ### Design tokens (CSS variables, already defined in `src/app.css`)
 
-| Variable                     | Use                                                  |
-| ---------------------------- | ---------------------------------------------------- |
-| `--bg`                       | page background (black in dark, `#eeede7` in light)  |
-| `--paper`                    | panel background                                     |
-| `--ink`                      | main text, rules, outlines                           |
-| `--gray`                     | secondary text                                       |
-| `--soft`                     | soft rules, inactive outlines                        |
-| `--accent`                   | green fills (`#8fd3c1` dark / `#0f5132` light; dark text uses `#8ee0b5`)       |
-| `--accent-text`              | green text                                           |
-| `--on-accent`                | text on an accent fill                               |
-| `--band`, `--band-ink`       | footer band background / text                        |
-| `--heat-0` … `--heat-4`      | heatmap levels                                       |
-| `--font-sans`, `--font-mono` | Rethink Sans / JetBrains Mono                        |
-| `--margin`, `--gutter`       | page side margin, grid gutter (change by breakpoint) |
-| `--ease-out`                 | standard easing                                      |
+| Variable                     | Use                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `--bg`                       | page background (black in dark, `#eeede7` in light)                      |
+| `--paper`                    | panel background                                                         |
+| `--ink`                      | main text, rules, outlines                                               |
+| `--gray`                     | secondary text                                                           |
+| `--soft`                     | soft rules, inactive outlines                                            |
+| `--accent`                   | green fills (`#8fd3c1` dark / `#0f5132` light; dark text uses `#8ee0b5`) |
+| `--accent-text`              | green text                                                               |
+| `--on-accent`                | text on an accent fill                                                   |
+| `--band`, `--band-ink`       | footer band background / text                                            |
+| `--heat-0` … `--heat-4`      | heatmap levels                                                           |
+| `--font-sans`, `--font-mono` | Rethink Sans / JetBrains Mono                                            |
+| `--margin`, `--gutter`       | page side margin, grid gutter (change by breakpoint)                     |
+| `--ease-out`                 | standard easing                                                          |
 
 Never hard-code colours. Dark is the default; `html.light` switches every variable, so your component works in both themes for free.
 
