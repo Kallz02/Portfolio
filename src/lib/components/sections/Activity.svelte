@@ -21,7 +21,7 @@
 	const a = $derived(live ?? data);
 
 	$effect(() => {
-		loadActivityCached(fetch)
+		loadActivityCached(fetch, data)
 			.then((fresh) => {
 				if (fresh) live = fresh;
 			})

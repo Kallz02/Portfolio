@@ -107,7 +107,7 @@ async function loadRecent(
 				const url = `https://api.github.com/repos/${repo}/commits?per_page=4`;
 				return (JSON.parse(await getText(fetchFn, url, GH_HEADERS)) as GhCommit[]).map((c) => ({
 					sha: c.sha.slice(0, 7),
-					date: c.commit.author.date.slice(0, 10),
+					date: c.commit.author.date,
 					repo,
 					message: c.commit.message.split('\n')[0],
 					url: c.html_url
@@ -119,8 +119,10 @@ async function loadRecent(
 	);
 	const recent = lists
 		.flat()
+		// Sort on the full timestamp so same-day commits from different repos keep their order.
 		.sort((a, b) => b.date.localeCompare(a.date))
-		.slice(0, 4);
+		.slice(0, 4)
+		.map((c) => ({ ...c, date: c.date.slice(0, 10) }));
 	if (recent.length < 1) throw new Error('no commits found');
 	return recent;
 }
@@ -147,26 +149,32 @@ function loadLanguages(repos: GhRepo[]): Pick<Activity, 'languages' | 'topLangua
 	return { languages, topLanguage: ranked[0][0] };
 }
 
-/** Load everything the Activity section needs. Falls back to `sampleActivity` per part. Never throws. */
-export async function loadActivity(fetchFn: typeof globalThis.fetch): Promise<Activity> {
+/**
+ * Load everything the Activity section needs. Never throws: each part that fails falls back to
+ * `fallback` (the sample at build time, the build data in the browser).
+ */
+export async function loadActivity(
+	fetchFn: typeof globalThis.fetch,
+	fallback: Activity = sampleActivity
+): Promise<Activity> {
 	const [contributions, repos] = await Promise.all([
 		loadContributions(fetchFn).catch(() => null),
 		loadRepos(fetchFn).catch((): GhRepo[] => [])
 	]);
-	const recent = await loadRecent(fetchFn, repos).catch(() => sampleActivity.recent);
+	const recent = await loadRecent(fetchFn, repos).catch(() => fallback.recent);
 	let languages: Pick<Activity, 'languages' | 'topLanguage'>;
 	try {
 		languages = loadLanguages(repos);
 	} catch {
-		languages = { languages: sampleActivity.languages, topLanguage: sampleActivity.topLanguage };
+		languages = { languages: fallback.languages, topLanguage: fallback.topLanguage };
 	}
 
 	return {
 		source: contributions ? 'github' : 'sample',
-		asOf: contributions?.asOf ?? sampleActivity.asOf,
-		weeks: contributions?.weeks ?? sampleActivity.weeks,
-		total: contributions?.total ?? sampleActivity.total,
-		longestStreak: contributions?.longestStreak ?? sampleActivity.longestStreak,
+		asOf: contributions?.asOf ?? fallback.asOf,
+		weeks: contributions?.weeks ?? fallback.weeks,
+		total: contributions?.total ?? fallback.total,
+		longestStreak: contributions?.longestStreak ?? fallback.longestStreak,
 		topLanguage: languages.topLanguage,
 		languages: languages.languages,
 		recent
@@ -178,10 +186,12 @@ const CACHE_MS = 3_600_000;
 
 /**
  * Browser only. `loadActivity`, cached in localStorage for an hour so reloads don't spend the
- * visitor's 60 GitHub calls / hour. Resolves `null` when GitHub was unreachable: keep the build data.
+ * visitor's 60 GitHub calls / hour. Parts that fail keep `fallback` (the build data).
+ * Resolves `null` when GitHub was unreachable: keep the build data.
  */
 export async function loadActivityCached(
-	fetchFn: typeof globalThis.fetch
+	fetchFn: typeof globalThis.fetch,
+	fallback: Activity
 ): Promise<Activity | null> {
 	try {
 		const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
@@ -189,7 +199,7 @@ export async function loadActivityCached(
 	} catch {
 		// unreadable or blocked storage: load fresh
 	}
-	const fresh = await loadActivity(fetchFn);
+	const fresh = await loadActivity(fetchFn, fallback);
 	if (fresh.source !== 'github') return null;
 	try {
 		localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: fresh }));

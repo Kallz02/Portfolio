@@ -1,5 +1,5 @@
 <!--
-	GitHub-style contribution heatmap: 53 weeks × 7 days, month labels on top, Less → More legend.
+	GitHub-style contribution heatmap: 53–54 weeks × 7 days, month labels on top, Less → More legend.
 	The cells fade in, week by week, each time the heatmap comes into view.
 -->
 <script lang="ts">
@@ -31,15 +31,16 @@
 	];
 	const DAY = 86_400_000;
 
-	// The last cell is `asOf`, so cell (w, d) is that many days earlier.
-	// A month label sits on the week that contains the 1st of that month.
+	// The last week contains `asOf` (later days are empty padding), so the first cell is the Sunday
+	// `count - 1` weeks before asOf's week. A month label sits on the week that contains the 1st.
 	const monthLabels = $derived.by(() => {
 		const count = weeks.length;
+		const start = Date.parse(asOf) - (new Date(asOf).getUTCDay() + (count - 1) * 7) * DAY;
 		const labels: { week: number; label: string }[] = [];
 		let last = '';
 		for (let w = 0; w < count; w++) {
 			for (let d = 0; d < 7; d++) {
-				const date = new Date(Date.parse(asOf) - (count * 7 - 1 - (w * 7 + d)) * DAY);
+				const date = new Date(start + (w * 7 + d) * DAY);
 				if (date.getUTCDate() !== 1) continue;
 				const label = MONTHS[date.getUTCMonth()];
 				if (label !== last) {

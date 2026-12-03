@@ -9,7 +9,7 @@ export type Activity = {
 	source: 'github' | 'sample';
 	/** 'YYYY-MM-DD' of the last heatmap cell (build day). */
 	asOf: string;
-	/** 53 weeks × 7 days, each 0–4 (heat level), oldest week first, Sunday first. */
+	/** 53–54 weeks × 7 days, each 0–4 (heat level), oldest week first, Sunday first; the last week holds asOf. */
 	weeks: number[][];
 	total: number;
 	longestStreak: number;

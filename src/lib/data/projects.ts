@@ -152,18 +152,13 @@ export const projects: Project[] = [
 export const defaultProject = projects.findIndex((p) => p.id === 'instafake');
 
 /**
- * Tool → indexes into `projects` that use it, most relevant first (the first one opens on click).
- * Derived from `projects[].tools`; `toolOrder` lets a tool prefer a project. SAMPLE mapping.
+ * Tool → indexes into `projects` that use it, in `projects` order (the first one opens on click).
+ * Derived from `projects[].tools`. SAMPLE mapping.
  */
-const toolOrder: Record<string, string[]> = {
-	Python: ['instafake']
-};
 export const toolProjects: Record<string, number[]> = {};
 for (const { tools } of stack) {
 	for (const tool of tools) {
 		const hits = projects.flatMap((p, i) => (p.tools.includes(tool) ? [i] : []));
-		const pref = toolOrder[tool];
-		if (pref) hits.sort((a, b) => pref.indexOf(projects[a].id) - pref.indexOf(projects[b].id));
 		if (hits.length) toolProjects[tool] = hits;
 	}
 }

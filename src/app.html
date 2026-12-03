@@ -14,8 +14,10 @@
 			// OLED dark is the default; `light` is opt-in from the header toggle. `js` gates scroll-reveal styles.
 			document.documentElement.classList.add('js');
 			try {
-				if (localStorage.getItem('theme') === 'light')
+				if (localStorage.getItem('theme') === 'light') {
 					document.documentElement.classList.add('light');
+					document.querySelector('meta[name="theme-color"]').content = '#eeede7';
+				}
 			} catch {}
 		</script>
 		%sveltekit.head%
