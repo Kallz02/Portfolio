@@ -84,3 +84,8 @@ test('recent commits: same-day commits sort by time across repos', async () => {
 		{ name: 'Kotlin', pct: 50 }
 	]);
 });
+
+test('sample commits have unique shas (RecentCommits keys on sha)', () => {
+	const shas = sampleActivity.recent.map((c) => c.sha);
+	assert.equal(new Set(shas).size, shas.length);
+});
