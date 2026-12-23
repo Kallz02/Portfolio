@@ -1,7 +1,8 @@
 <!--
 	04 — Activity. Contribution heatmap, headline stats, language mix and recent commits.
-	`data` is loaded at build time (+page.server.ts); after load the section reloads it live in the
-	browser (src/lib/github.ts: no token, cached for an hour) and keeps the build data on failure.
+	`data` is loaded at build time (+page.server.ts); after load, and every hour while the page stays
+	open, the section reloads it live in the browser (src/lib/github.ts: no token, cached for an hour).
+	It keeps the last good data on failure.
 -->
 <script lang="ts">
 	import ActivityRow from '#lib/components/activity/ActivityRow.svelte';
@@ -21,11 +22,16 @@
 	const a = $derived(live ?? data);
 
 	$effect(() => {
-		loadActivityCached(fetch, data)
-			.then((fresh) => {
-				if (fresh) live = fresh;
-			})
-			.catch(() => {});
+		const refresh = () =>
+			loadActivityCached(fetch, data)
+				.then((fresh) => {
+					if (fresh) live = fresh;
+				})
+				.catch(() => {});
+		refresh();
+		// asks often, but GitHub is only called again once the hour-long cache has run out
+		const timer = setInterval(refresh, 5 * 60_000);
+		return () => clearInterval(timer);
 	});
 
 	const note = $derived(

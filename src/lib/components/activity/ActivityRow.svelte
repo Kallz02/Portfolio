@@ -1,5 +1,5 @@
 <!--
-	A labelled row in the Activity section: heavy rule, small label on the left, content on the right
+	A labelled row in the Activity section: thin rule, small label on the left, content on the right
 	(content below the label on phones).
 -->
 <script lang="ts">
@@ -10,7 +10,7 @@
 </script>
 
 <div class="band">
-	<hr class="rule heavy" use:reveal={'line'} />
+	<hr class="rule soft" use:reveal={'line'} />
 	<div class="grid12 row">
 		<p class="mono col-label">{label}</p>
 		<div class="col-body">{@render children()}</div>

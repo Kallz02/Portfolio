@@ -48,7 +48,7 @@
 					→
 				</button>
 			</div>
-			<span class="mono accent range">{dateRange(entry)} · {duration(entry)}</span>
+			<span class="mono range">{dateRange(entry)} · {duration(entry)}</span>
 		</div>
 
 		<h3 class="title">{entry.title}</h3>
@@ -74,7 +74,7 @@
 		{/if}
 
 		{#if entry.points.length}
-			<p class="mono accent blocklabel">{entry.kind === 'edu' ? 'Highlights' : 'What I did'}</p>
+			<p class="mono blocklabel">{entry.kind === 'edu' ? 'Highlights' : 'What I did'}</p>
 			<ol class="points">
 				{#each entry.points as point, i (point)}
 					<li>
@@ -97,7 +97,7 @@
 	.panel {
 		background: var(--paper);
 		border: 1.5px solid var(--ink);
-		border-top: 6px solid var(--accent);
+		border-top: 4px solid var(--accent);
 		padding: 24px;
 	}
 	.head {
@@ -136,11 +136,6 @@
 	.navbtn {
 		--size: 44px;
 		font-size: 16px;
-	}
-	.navbtn:not(:disabled):hover {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
 	}
 	.range {
 		grid-column: 2 / 4;
@@ -202,14 +197,13 @@
 		line-height: 1.35;
 	}
 	.points .n {
-		color: var(--accent-text);
+		color: var(--gray);
 	}
 	.link {
 		display: inline-block;
 		margin-top: 24px;
 		font-size: 15px;
 		font-weight: 500;
-		color: var(--accent-text);
 	}
 	.link:hover {
 		text-decoration: underline;

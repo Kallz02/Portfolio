@@ -2,10 +2,10 @@ import type { Action } from 'svelte/action';
 import { prefersReducedMotion } from '#lib/motion.ts';
 
 /**
- * Hero-only depth: moves the element down by `speed` × scrollY while the hero is on screen,
- * so it scrolls away slower than the page. No-op with reduced motion.
+ * Depth for the first screen's landscape: moves the element down by `speed` × scrollY while the
+ * hero is on screen, so it scrolls away slower than the page. No-op with reduced motion.
  *
- *   <h1 use:parallax={0.18}>…</h1>
+ *   <div use:parallax={0.12}></div>
  */
 export const parallax: Action<HTMLElement, number | undefined> = (node, speed = 0.15) => {
 	if (prefersReducedMotion()) return;

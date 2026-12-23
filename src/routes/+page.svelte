@@ -22,10 +22,12 @@
 <Header />
 <main id="main">
 	<Hero />
-	<Capabilities />
-	<Projects />
-	<Timeline />
-	<Activity data={data.activity} />
+	<div class="veil">
+		<Capabilities />
+		<Projects />
+		<Timeline />
+		<Activity data={data.activity} />
+	</div>
 	<Contact />
 </main>
 <Footer />
@@ -42,5 +44,28 @@
 	}
 	.skip:focus {
 		left: 8px;
+	}
+
+	/* The landscape is at full strength behind the hero and Contact and steps back in between. */
+	.veil {
+		position: relative;
+	}
+	.veil::before {
+		content: '';
+		position: absolute;
+		inset: -270px 0 -60px; /* reaches up behind the hero's status row */
+		z-index: -1;
+		pointer-events: none;
+		background: linear-gradient(
+			transparent,
+			var(--veil) 130px,
+			var(--veil) calc(100% - 240px),
+			transparent
+		);
+	}
+	@media (max-width: 1023px) {
+		.veil::before {
+			top: -400px;
+		}
 	}
 </style>

@@ -3,27 +3,29 @@
 @import '@fontsource-variable/jetbrains-mono';
 
 /*
- * Design tokens — Direction F (Swiss grid). Source: design/figcraft/build_final.py.
+ * Design tokens — black and white ridges, "Descent" (design/figcraft/build_backgrounds.py).
  * OLED dark is the default theme; `html.light` switches to light (toggle in the header).
  */
 :root {
 	--bg: #000000;
-	--paper: #0c0c0c;
-	--ink: #f2f2f0;
-	--gray: #8c8c88;
-	--soft: #222222;
-	/* Celadon fills, spearmint for green text and the heatmap (picked 1 Dec 2026) */
-	--accent: #8fd3c1;
-	--accent-text: #8ee0b5;
+	/* panels: the ridges stay visible through them */
+	--paper: #000000b3;
+	--ink: #ffffff;
+	--gray: #bcbcbc;
+	--soft: #ffffff38;
+	/* Coral, for small parts only: the live dot, the current job, tool counts */
+	--accent: #fe8991;
+	--accent-text: #fe8991;
 	--on-accent: #000000;
-	--band: #f2f2f0;
-	--band-ink: #000000;
-	--column: rgb(242 242 240 / 0.045);
-	--heat-0: #222222;
-	--heat-1: #8ee0b547;
-	--heat-2: #8ee0b580;
-	--heat-3: #8ee0b5c2;
-	--heat-4: #8ee0b5;
+	/* laid over the ridges between the first screen and Contact so they step back behind the text */
+	--veil: #00000094;
+	/* behind the hero text, where the mist is brightest */
+	--shade: #000000a6;
+	--heat-0: #1a1a1a;
+	--heat-1: #2e3576;
+	--heat-2: #037a7d;
+	--heat-3: #64b55a;
+	--heat-4: #d6ea83;
 
 	--font-sans: 'Rethink Sans Variable', system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -39,22 +41,19 @@
 }
 
 html.light {
-	--bg: #eeede7;
-	--paper: #f7f6f1;
-	--ink: #0f1411;
-	--gray: #84837c;
-	--soft: #d6d3ca;
-	--accent: #0f5132;
-	--accent-text: #0f5132;
-	--on-accent: #f7f6f1;
-	--band: #0f1411;
-	--band-ink: #eeede7;
-	--column: rgb(15 20 17 / 0.028);
-	--heat-0: #d6d3ca;
-	--heat-1: #0f513247;
-	--heat-2: #0f513280;
-	--heat-3: #0f5132c2;
-	--heat-4: #0f5132;
+	--bg: #ffffff;
+	--paper: #ffffffb3;
+	--ink: #0a0a0a;
+	--gray: #555555;
+	--soft: #00000026;
+	--accent-text: #a82a39;
+	--veil: #ffffff59;
+	--shade: transparent;
+	--heat-0: #efefef;
+	--heat-1: #d3e58a;
+	--heat-2: #7cc470;
+	--heat-3: #10898b;
+	--heat-4: #2e3576;
 	color-scheme: light;
 }
 
@@ -100,7 +99,7 @@ html.light {
 		text-decoration: none;
 	}
 	:focus-visible {
-		outline: 2px solid var(--accent);
+		outline: 2px solid var(--ink);
 		outline-offset: 3px;
 	}
 	img {
@@ -131,31 +130,6 @@ html.light {
 	column-gap: var(--gutter);
 }
 
-/* Faint vertical column stripes behind the whole page (decorative). */
-.columns-bg {
-	position: fixed;
-	inset: 0;
-	z-index: -1;
-	pointer-events: none;
-	max-width: var(--page-max);
-	margin-inline: auto;
-	padding-inline: var(--margin);
-	display: grid;
-	grid-template-columns: repeat(12, minmax(0, 1fr));
-	column-gap: var(--gutter);
-}
-.columns-bg > span {
-	background: var(--column);
-}
-@media (max-width: 639px) {
-	.columns-bg {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-	.columns-bg > span:nth-child(n + 5) {
-		display: none;
-	}
-}
-
 /* Small uppercase mono label — “Index”, “Now”, “Case 05 — …”. */
 .mono {
 	font-family: var(--font-mono);
@@ -164,9 +138,6 @@ html.light {
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--gray);
-}
-.mono.accent {
-	color: var(--accent-text);
 }
 
 /* Horizontal rules. */
@@ -183,7 +154,7 @@ html.light {
 	background: var(--soft);
 }
 
-/* Buttons: primary = accent fill, secondary = ink outline. Square corners. */
+/* Buttons: primary = ink fill, secondary = ink outline. Square corners. */
 .btn {
 	display: inline-flex;
 	align-items: center;
@@ -198,8 +169,8 @@ html.light {
 		color 200ms;
 }
 .btn.primary {
-	background: var(--accent);
-	color: var(--on-accent);
+	background: var(--ink);
+	color: var(--bg);
 }
 .btn.secondary {
 	border-color: var(--ink);
@@ -308,6 +279,9 @@ html.js [data-reveal='grow'].is-in {
 	/* keep descenders inside the clip without changing line spacing */
 	padding-bottom: 0.14em;
 	margin-bottom: -0.14em;
+	/* and the last letter, which tight tracking pulls out of the box */
+	padding-right: 0.08em;
+	margin-right: -0.08em;
 }
 html.js [data-reveal='rise'] {
 	display: inline-block;

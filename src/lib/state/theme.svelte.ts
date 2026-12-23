@@ -19,5 +19,5 @@ export function toggleTheme() {
 	}
 	document
 		.querySelector('meta[name="theme-color"]')
-		?.setAttribute('content', theme.light ? '#eeede7' : '#000000');
+		?.setAttribute('content', theme.light ? '#ffffff' : '#000000');
 }

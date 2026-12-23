@@ -1,5 +1,5 @@
 <!--
-	Theme switch: a half-filled square. Every instance shares `theme` (src/lib/state/theme.svelte.ts).
+	Theme switch: a half-filled circle. Every instance shares `theme` (src/lib/state/theme.svelte.ts).
 	Size it from the parent with the --size custom property (default 36 px).
 -->
 <script lang="ts">
@@ -20,9 +20,11 @@
 <style>
 	.icon {
 		position: relative;
-		width: 20px;
-		height: 20px;
+		width: 16px;
+		height: 16px;
 		border: 1.5px solid currentColor;
+		border-radius: 50%;
+		overflow: hidden;
 	}
 
 	.icon::before {

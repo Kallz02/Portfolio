@@ -34,15 +34,17 @@ src/
       projects.ts         project cases + which tools link to which project
       timeline.ts         work / education entries and milestones
       activity.ts         Activity data type and the sample fallback
+      brands.ts           colours and icons of other brands (languages, contact links)
     components/
-      layout/           Header, MobileMenu, ThemeToggle, Footer
+      layout/           Header, MobileMenu, ThemeToggle, Footer, Mark (AK logo),
+                        Landscape (the ridge pictures behind the page)
       sections/         Hero, Capabilities, Projects, Timeline, Activity, Contact
       projects/         ProjectFilterBar, ProjectTabs, ProjectCase, ProjectArch
       timeline/         TimelineChart (desktop), TimelineScroller (mobile), TimelineDetail
       activity/         ContributionHeatmap, ActivityStats, LanguageBar, RecentCommits, ActivityRow
       SectionHead.svelte  numbered heading used by every section
     state/              Shared state: theme, project filter (Capabilities → Projects)
-    actions/            use:reveal (scroll reveal), use:parallax (hero)
+    actions/            use:reveal (scroll reveal), use:parallax (first ridge picture)
     utils/timeline.ts   Timeline axis maths and date formatting
     github.ts           GitHub stats loader (no token; cached in the browser for an hour)
     motion.ts           prefersReducedMotion() and ms() for reduced-motion-aware durations

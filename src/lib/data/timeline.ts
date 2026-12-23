@@ -69,7 +69,7 @@ export const timeline: Entry[] = [
 			['Score', 'CGPA 8.05']
 		],
 		chips: [],
-		points: ['Coursework and projects in CS', 'Built InstafakeDetect during the programme'], // SAMPLE
+		points: ['Coursework and projects in CS'], // SAMPLE
 		link: { label: 'vit.ac.in', href: 'https://vit.ac.in' }
 	},
 	{

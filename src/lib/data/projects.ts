@@ -2,11 +2,9 @@
  * Projects: the case tabs, and which tools link to which project (Capabilities → Projects).
  * Lines marked `SAMPLE` are placeholder copy waiting for real content (design open item H).
  */
-import instaReact from '#lib/pics/instaReact-min.png';
-import instang from '#lib/pics/instang-min.png';
-import instadroid from '#lib/pics/instadroid-min.webp';
-import websock from '#lib/pics/websock-min.webp';
-import archShot from '#lib/pics/arch.webp';
+import nfDesktop from '#lib/pics/neutrafi-desktop.webp';
+import nfPhone from '#lib/pics/neutrafi-phone.webp';
+import nfPlugin from '#lib/pics/neutrafi-plugin.webp';
 import portShot from '#lib/pics/port.webp';
 import { stack } from './stack.ts';
 
@@ -22,109 +20,60 @@ export type Project = {
 	/** Tools from `stack` (and a few extra) used in this project. Drives the Capabilities → Projects link. */
 	tools: string[];
 	links: { label: string; href: string; primary?: boolean }[];
-	/** InstafakeDetect only: architecture diagram + client screenshots. Other projects show `thumb` large. */
+	/** Neutrafi only: architecture diagram + client screenshots. Other projects show `thumb` large. */
 	arch?: {
 		clients: { name: string; note: string; img: string; href: string }[];
-		api: { name: string; note: string };
-		model: { name: string; note: string };
+		hub: { name: string; note: string };
+		base: { name: string; note: string };
 	};
 };
 
 export const projects: Project[] = [
 	{
-		id: 'instafake',
-		name: 'InstafakeDetect',
-		sector: 'ML · Side project',
-		role: 'Solo — model, API and clients',
-		when: 'Side project',
-		thumb: instaReact,
+		id: 'neutrafi',
+		name: 'Neutrafi',
+		sector: 'Audio · Open source',
+		role: 'Solo — design and build',
+		when: '2026 · Alpha',
+		thumb: nfDesktop,
 		overview:
-			'A machine-learning API that flags fake Instagram accounts, with three clients built on top of it: React, Angular and an Android app.',
+			'An open-source, system-wide EQ with room and headphone correction for macOS, Windows and Linux. The phone app works as the measurement microphone. Now in alpha.',
 		did: [
-			'Trained a classifier on public account features',
-			'Served predictions through a REST API',
-			'Built the React and Angular web clients',
-			'Built the InstaDroid Android client'
+			'Audio core in Rust, desktop app in Tauri and React',
+			'Room correction designed from a sine-sweep measurement',
+			'Live system audio on macOS, Windows 11 and Linux',
+			'The same correction inside a DAW as a CLAP, VST3 or AU plugin'
 		],
-		tools: [
-			'Python',
-			'scikit-learn',
-			'React',
-			'Angular',
-			'Kotlin',
-			'Jetpack Compose',
-			'Java',
-			'Docker'
-		],
+		tools: ['Rust', 'TypeScript', 'React', 'Tauri', 'React Native', 'Swift', 'Kotlin'],
 		links: [
-			{
-				label: 'View on GitHub',
-				href: 'https://github.com/Kallz02/InstaFakeDetectAPI',
-				primary: true
-			},
-			{ label: 'Live demo', href: 'https://instareact.akshayk.dev/' },
-			{ label: 'Angular client code', href: 'https://github.com/Kallz02/InstaAng' },
-			{ label: 'Android client code', href: 'https://github.com/Kallz02/InstaDroid' }
+			{ label: 'View on GitHub', href: 'https://github.com/neutrafi/neutrafi', primary: true },
+			{ label: 'neutrafi.com', href: 'https://neutrafi.com/' },
+			{ label: 'Docs', href: 'https://neutrafi.com/docs/guide/' }
 		],
 		arch: {
 			clients: [
 				{
-					name: 'React client',
-					note: 'instareact.akshayk.dev',
-					img: instaReact,
-					href: 'https://instareact.akshayk.dev/'
+					name: 'Desktop app',
+					note: 'macOS · Windows · Linux',
+					img: nfDesktop,
+					href: 'https://neutrafi.com/'
 				},
 				{
-					name: 'Angular client',
-					note: 'instang.akshayk.dev',
-					img: instang,
-					href: 'https://instang.akshayk.dev/'
+					name: 'Phone app',
+					note: 'Measurement mic',
+					img: nfPhone,
+					href: 'https://neutrafi.com/docs/guide/phone/'
 				},
 				{
-					name: 'Android client',
-					note: 'InstaDroid · demo video',
-					img: instadroid,
-					href: 'https://drive.google.com/file/d/1dg4ygBhyaDIAOZvBG0EKrM7pxbre2ZML/view?usp=sharing'
+					name: 'DAW plugin',
+					note: 'CLAP · VST3 · AU',
+					img: nfPlugin,
+					href: 'https://neutrafi.com/docs/guide/plugin/'
 				}
 			],
-			api: { name: 'InstafakeDetect API', note: 'REST · predictions' },
-			model: { name: 'ML model', note: 'scikit-learn classifier' }
+			hub: { name: 'Correction Profile', note: 'EQ · room · headphones' },
+			base: { name: 'Rust audio core', note: 'Core Audio · Windows 11 · PipeWire' }
 		}
-	},
-	{
-		id: 'wsball',
-		name: 'WS Ball Game',
-		sector: 'Realtime · Side project',
-		role: 'Solo',
-		when: 'Side project',
-		thumb: websock,
-		overview:
-			'A small multiplayer game where players share one board in real time over WebSockets.', // SAMPLE
-		did: [
-			'Game loop and board state on a Node.js server', // SAMPLE
-			'Real-time sync between players over WebSockets', // SAMPLE
-			'Deployed with a public live build' // SAMPLE
-		],
-		tools: ['Node.js', 'JavaScript', 'WebSockets'],
-		links: [
-			{ label: 'Play live', href: 'https://wsbg.akshayk.dev/', primary: true },
-			{ label: 'GitHub', href: 'https://github.com/Kallz02' }
-		]
-	},
-	{
-		id: 'arch',
-		name: 'arch_setup.sh',
-		sector: 'Tooling · Side project',
-		role: 'Solo',
-		when: 'Side project',
-		thumb: archShot,
-		overview: 'A script that sets up my Arch Linux dev environment from a fresh install.',
-		did: [
-			'Installs and configures my day-to-day dev tools', // SAMPLE
-			'One command from a fresh Arch install to a working setup' // SAMPLE
-		],
-		tools: ['Linux', 'Bash'],
-		links: [{ label: 'View on GitHub', href: 'https://github.com/Kallz02/arch', primary: true }]
 	},
 	{
 		id: 'portfolio',
@@ -134,11 +83,11 @@ export const projects: Project[] = [
 		when: '2026',
 		thumb: portShot,
 		overview:
-			'This site: a Swiss-grid portfolio built with SvelteKit and Svelte 5, prerendered and deployed as static files.',
+			'This site: a black and white portfolio on one long ridge landscape, built with SvelteKit and Svelte 5 and deployed as static files.',
 		did: [
 			'Designed on a 12-column grid with an OLED dark theme',
 			'Built with SvelteKit, Svelte 5 runes and Tailwind CSS 4',
-			'GitHub activity loaded live in the browser, no token'
+			'GitHub activity loaded live in the browser and refreshed every hour, no token'
 		],
 		tools: ['SvelteKit', 'TypeScript', 'JavaScript', 'Git & GitHub'],
 		links: [
@@ -149,7 +98,7 @@ export const projects: Project[] = [
 ];
 
 /** Index of the project the Projects section opens with. */
-export const defaultProject = projects.findIndex((p) => p.id === 'instafake');
+export const defaultProject = projects.findIndex((p) => p.id === 'neutrafi');
 
 /**
  * Tool → indexes into `projects` that use it, in `projects` order (the first one opens on click).

@@ -24,7 +24,7 @@
 		in:fly={{ y: 16, duration: ms(400) }}
 	>
 		<div class="left">
-			<p class="mono accent">Case 0{projectView.active + 1} — {project.sector}</p>
+			<p class="mono case">Case 0{projectView.active + 1} — {project.sector}</p>
 			<h3 class="title">
 				<span class="mask">
 					<span in:fly={{ y: ms(40), duration: ms(600), delay: ms(60) }}>{project.name}</span>
@@ -54,8 +54,7 @@
 				{/each}
 			</div>
 
-			<div class="stack">
-				<span class="mono">Stack</span>
+			<div class="stack" role="group" aria-label="Stack">
 				{#each project.tools as tool, i (tool)}
 					<span
 						class="chip"
@@ -112,12 +111,15 @@
 	.right {
 		grid-column: 7 / 13;
 	}
+	.case {
+		margin: 0;
+	}
 	.title {
-		font-size: clamp(48px, 7.2vw, 104px);
+		font-size: clamp(48px, 6.1vw, 88px);
 		font-weight: 700;
-		letter-spacing: -0.06em;
-		line-height: 0.88;
-		margin: 24px 0;
+		letter-spacing: -0.05em;
+		line-height: 0.95;
+		margin: 14px 0 20px;
 	}
 	.overview {
 		margin: 0;
@@ -129,13 +131,14 @@
 		list-style: none;
 		margin: 24px 0 0;
 		padding: 0;
-		border-top: 1px solid var(--ink);
+		border-top: 1px solid var(--soft);
 	}
 	.did li {
 		display: flex;
 		align-items: center;
 		gap: 14px;
 		min-height: 44px;
+		padding: 8px 0;
 		font-size: 17px;
 		font-weight: 500;
 		line-height: 1.3;
@@ -146,7 +149,7 @@
 	.did-num {
 		font-family: var(--font-mono);
 		font-size: 17px;
-		color: var(--accent-text);
+		color: var(--gray);
 	}
 	.links {
 		display: flex;
@@ -179,7 +182,7 @@
 		aspect-ratio: 16 / 9;
 		object-fit: cover;
 		object-position: top;
-		border: 1px solid var(--ink);
+		border: 1px solid var(--soft);
 	}
 	.client-name {
 		margin: 10px 0 0;
@@ -200,7 +203,7 @@
 		aspect-ratio: 16 / 10;
 		object-fit: cover;
 		object-position: top;
-		border: 1px solid var(--ink);
+		border: 1px solid var(--soft);
 	}
 	.shot figcaption {
 		margin-top: 10px;
@@ -224,7 +227,7 @@
 		.client-name {
 			font-size: 13px;
 		}
-		/* "InstafakeDetect" must fit a 320 px phone */
+		/* "This portfolio" must fit a 320 px phone */
 		.title {
 			font-size: min(48px, 14vw);
 		}

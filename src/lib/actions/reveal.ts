@@ -18,7 +18,8 @@ export type RevealKind = 'fade' | 'line' | 'grow' | 'rise' | 'wipe' | 'pop';
 
 // Two observers shared by every revealed element: one shows (10 % bottom margin, so things animate
 // just after they peek in), one hides only once an element is completely off screen.
-// A 'rise' element sits translated inside its .mask, so the mask is what gets observed.
+// A 'rise' element sits translated inside its .mask, so the mask is what gets observed. A 'wipe'
+// element starts fully clipped, which counts as not visible, so its parent is observed instead.
 const owner = new WeakMap<Element, HTMLElement>();
 let showIO: IntersectionObserver | undefined;
 let hideIO: IntersectionObserver | undefined;
@@ -43,7 +44,8 @@ function observers(): IntersectionObserver[] {
 
 export const reveal: Action<HTMLElement, RevealKind | undefined> = (node, kind = 'fade') => {
 	node.dataset.reveal = kind === 'fade' ? '' : kind;
-	const target = kind === 'rise' && node.parentElement ? node.parentElement : node;
+	const target =
+		(kind === 'rise' || kind === 'wipe') && node.parentElement ? node.parentElement : node;
 	owner.set(target, node);
 	const ios = observers();
 	for (const io of ios) io.observe(target);

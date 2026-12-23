@@ -17,7 +17,7 @@
 		/>
 		<ProjectFilterBar />
 		<ProjectTabs />
-		<hr class="rule heavy tabs-rule" />
+		<hr class="rule soft tabs-rule" />
 		<ProjectCase />
 	</div>
 </section>

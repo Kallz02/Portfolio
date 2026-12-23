@@ -1,6 +1,6 @@
 <!--
 	Section heading used by every numbered section:
-	heavy rule, big accent number, big title, small note on the right (desktop) or below (mobile).
+	heavy rule, big gray number, big title, small note on the right (desktop) or below (mobile).
 	Number and title come from `sections` in src/lib/data/profile.ts.
 -->
 <script lang="ts">
@@ -41,7 +41,7 @@
 	}
 	.num {
 		grid-column: 1 / 3;
-		color: var(--accent-text);
+		color: var(--gray);
 		margin-left: -0.04em;
 	}
 	.title {

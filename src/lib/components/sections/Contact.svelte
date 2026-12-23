@@ -1,5 +1,5 @@
 <!--
-	05 — Contact. Big "Write me." on the accent band, the email with a copy button, and all links.
+	05 — Contact. Big "Write me." on the last ridge picture, the email with a copy button, and all links.
 -->
 <script lang="ts">
 	import { reveal } from '#lib/actions/reveal.ts';
@@ -53,81 +53,76 @@
 				<span class="glyph">↗</span>
 			</span>
 
-			<div class="grid12 emailrow" use:reveal style="--d: 200ms">
-				<div class="emailcell">
-					<a class="email draw" href={'mailto:' + profile.email}>{profile.email}</a>
-					<button type="button" class="copy" onclick={copyEmail}>
-						{copied ? 'Copied' : 'Copy'}
-					</button>
-				</div>
-
-				<ul class="links">
-					{#each profile.links as link, i (link.label)}
-						<li use:reveal style="--d: {300 + i * 70}ms">
-							<span class="link-label">{link.label}</span>
-							<a
-								class="link-value draw"
-								href={link.href}
-								target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-								rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
-							>
-								{link.value}
-							</a>
-						</li>
-					{/each}
-				</ul>
+			<div class="emailrow" use:reveal style="--d: 200ms">
+				<a class="email" href={'mailto:' + profile.email}>{profile.email}</a>
+				<button type="button" class="copy" onclick={copyEmail}>
+					{copied ? 'Copied' : 'Copy'}
+				</button>
 			</div>
+
+			<ul class="links">
+				{#each profile.links as link, i (link.label)}
+					<li use:reveal style="--d: {300 + i * 70}ms">
+						<a
+							href={link.href}
+							aria-label="{link.label}: {link.value}"
+							target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+							rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true" style="fill: {link.icon.colour}">
+								<path d={link.icon.path} />
+							</svg>
+							{link.value}
+						</a>
+					</li>
+				{/each}
+			</ul>
 		</div>
 	</div>
 </section>
 
 <style>
-	section {
-		background: var(--accent);
-		color: var(--on-accent);
-		min-height: 620px;
-	}
-
 	.inner {
 		position: relative;
 		padding-top: 30px;
-		padding-bottom: 80px;
+		padding-bottom: 40px;
 	}
 
 	.label {
 		display: inline-block;
-		color: var(--on-accent);
+		color: var(--ink);
 	}
 
 	h2 {
-		margin: 15px 0 0;
+		margin: 24px 0 0 -0.02em;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		font-size: clamp(72px, 18.6vw, 268px);
+		font-size: clamp(120px, 17.5vw, 268px);
 		font-weight: 700;
 		letter-spacing: -0.06em;
-		line-height: 0.84;
-		color: var(--on-accent);
+		line-height: 0.88;
+		color: var(--ink);
 	}
 	.word {
 		display: inline-flex;
 	}
 	.word + .word {
-		margin-left: 0.24em;
+		margin-left: 0.2em;
 	}
 
 	.glyph-wrap {
 		position: absolute;
-		top: 40px;
+		top: 64px;
 		right: 0;
 		display: block;
 	}
 	.glyph {
-		font-size: 220px;
+		display: block;
+		font-size: clamp(130px, 14vw, 220px);
 		line-height: 1;
 		font-weight: 300;
-		color: var(--on-accent);
+		color: var(--ink);
 		transform-origin: 60% 60%;
 		transition: transform 300ms var(--ease-out);
 	}
@@ -137,28 +132,20 @@
 
 	.emailrow {
 		margin-top: 64px;
-		align-items: start;
-	}
-
-	.emailcell {
-		grid-column: 1 / 10;
 		display: flex;
-		align-items: center;
-		gap: 16px;
 		flex-wrap: wrap;
+		align-items: center;
+		gap: 16px 20px;
 	}
 
 	.email {
 		font-size: clamp(24px, 3.1vw, 44px);
 		font-weight: 500;
 		letter-spacing: -0.03em;
-		color: var(--on-accent);
-		background-size: 0% 2px;
-		padding-bottom: 6px;
-	}
-	.email:hover,
-	.email:focus-visible {
-		background-size: 100% 2px;
+		color: var(--ink);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 8px;
 	}
 
 	.copy {
@@ -168,83 +155,79 @@
 		text-transform: uppercase;
 		padding: 8px 10px;
 		background: transparent;
-		border: 1.5px solid var(--on-accent);
-		color: var(--on-accent);
+		border: 1px solid var(--ink);
+		color: var(--ink);
 		cursor: pointer;
 		transition:
 			background-color 150ms,
 			color 150ms;
 	}
 	.copy:hover {
-		background: var(--on-accent);
-		color: var(--accent);
+		background: var(--ink);
+		color: var(--bg);
 	}
 
+	/* the gap above the links leaves the mountains in view */
 	.links {
-		grid-column: 10 / 13;
-		list-style: none;
-		margin: 0;
+		margin: clamp(150px, 17vw, 260px) 0 0;
 		padding: 0;
+		list-style: none;
 		display: flex;
-		flex-direction: column;
-		gap: 30px;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
-	.links li {
+	.links a {
 		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-	.link-label {
-		font-size: 15px;
-		opacity: 0.7;
-	}
-	.link-value {
+		align-items: center;
+		gap: 10px;
+		padding: 12px 15px;
 		font-size: 15px;
 		font-weight: 500;
-		color: var(--on-accent);
+		background: var(--paper);
+		border: 1px solid var(--soft);
+		border-radius: 12px;
+		transition: border-color 200ms;
+	}
+	.links a:hover {
+		border-color: var(--ink);
+	}
+	.links svg {
+		width: 18px;
+		height: 18px;
+		flex: none;
 	}
 
 	@media (max-width: 1023px) {
+		h2 {
+			font-size: 20vw;
+		}
+		.glyph-wrap {
+			top: 48px;
+		}
 		.glyph {
-			font-size: 140px;
+			font-size: 15vw;
 		}
 		.emailrow {
 			margin-top: 48px;
 		}
-		.emailcell {
-			grid-column: 1 / 8;
-		}
-		.links {
-			grid-column: 8 / 13;
-		}
 	}
 
 	@media (max-width: 639px) {
-		.inner {
-			padding-bottom: 56px;
+		h2 {
+			font-size: 29vw;
+		}
+		/* "Write me." breaks into two lines; the arrow sits beside the second */
+		.word + .word {
+			margin-left: 0;
 		}
 		.glyph-wrap {
-			position: static;
-			display: block;
-			margin-top: 16px;
+			top: calc(72px + 0.95 * 29vw);
 		}
 		.glyph {
-			display: block;
-			font-size: 96px;
+			font-size: 24vw;
 		}
 		.emailrow {
-			margin-top: 32px;
-		}
-		.emailcell {
-			grid-column: 1 / -1;
-		}
-		.email {
-			word-break: break-all;
-		}
-		.links {
-			grid-column: 1 / -1;
-			margin-top: 28px;
-			gap: 20px;
+			margin-top: 36px;
 		}
 	}
 </style>

@@ -4,39 +4,51 @@
  */
 import photo from '#lib/pics/IMG_4296.jpg';
 import { githubUser } from './activity.ts';
+import { icons } from './brands.ts';
 
 const email = 'akshay@akshayk.dev';
 
 export const profile = {
 	first: 'Akshay',
 	last: 'Kalathil',
-	role: 'Full-stack developer',
-	roleNote: 'Web, mobile, APIs',
+	role: 'Software Engineer',
+	place: 'Bengaluru',
 	email,
 	about:
 		'Software engineer building mobile apps and backend services with Java, Kotlin and Spring Boot — currently at Signify, Bengaluru.',
 	photo,
 	photoAlt: 'Akshay Kalathil',
-	resume: 'https://drive.google.com/file/d/132yDbr5WAJNLiVacQvRx0S4rXtEm4z2Z/view?usp=share_link',
 	status: [
 		{ label: 'Now', value: 'Asst. Application Software Engineer, Signify', live: true },
 		{ label: 'Focus', value: 'Web · Mobile · APIs' },
 		{ label: 'Stack', value: 'Java · Kotlin · Spring Boot' }
 	],
 	links: [
-		{ label: 'Email', value: email, href: `mailto:${email}` },
+		{ label: 'Email', value: email, href: `mailto:${email}`, icon: icons.gmail },
 		{
 			label: 'LinkedIn',
-			value: 'akshay-kalathil ↗',
-			href: 'https://www.linkedin.com/in/akshay-kalathil/'
+			value: 'akshay-kalathil',
+			href: 'https://www.linkedin.com/in/akshay-kalathil/',
+			icon: icons.linkedin
 		},
-		{ label: 'GitHub', value: `${githubUser} ↗`, href: `https://github.com/${githubUser}` },
+		{
+			label: 'GitHub',
+			value: githubUser,
+			href: `https://github.com/${githubUser}`,
+			icon: icons.github
+		},
 		{
 			label: 'Instagram',
-			value: '_akshay_0_o_k ↗',
-			href: 'https://www.instagram.com/_akshay_0_o_k/'
+			value: '_akshay_0_o_k',
+			href: 'https://www.instagram.com/_akshay_0_o_k/',
+			icon: icons.instagram
 		},
-		{ label: 'Writing', value: 'blog.akshayk.dev ↗', href: 'https://blog.akshayk.dev/' }
+		{
+			label: 'Writing',
+			value: 'blog.akshayk.dev',
+			href: 'https://blog.akshayk.dev/',
+			icon: icons.rss
+		}
 	],
 	github: githubUser
 };

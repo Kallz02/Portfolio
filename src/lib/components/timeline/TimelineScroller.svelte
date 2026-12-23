@@ -116,8 +116,8 @@
 		overflow-y: hidden;
 		scroll-snap-type: x proximity;
 		scrollbar-width: none; /* the custom indicator below replaces it */
-		height: 380px;
-		border: 1px solid var(--ink);
+		height: 290px;
+		border: 1px solid var(--soft);
 		background: var(--paper);
 	}
 	.chart {
@@ -180,7 +180,7 @@
 		padding: 0 8px;
 	}
 	.bar.work {
-		background: var(--ink);
+		background: var(--gray);
 	}
 	.bar.edu {
 		background: transparent;
@@ -191,7 +191,7 @@
 		border-color: var(--accent);
 	}
 	.bar.sel {
-		outline: 2px solid var(--accent);
+		outline: 1.5px solid var(--ink);
 		outline-offset: 3px;
 	}
 	.label {
@@ -220,6 +220,6 @@
 		top: -1px;
 		height: 5px;
 		min-width: 24px;
-		background: var(--accent);
+		background: var(--ink);
 	}
 </style>

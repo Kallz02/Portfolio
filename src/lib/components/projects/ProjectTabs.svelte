@@ -113,8 +113,8 @@
 	}
 	.tab.active .thumb {
 		filter: none;
-		outline: 4px solid var(--accent);
-		outline-offset: -4px;
+		outline: 2px solid var(--ink);
+		outline-offset: -2px;
 	}
 	.meta {
 		display: flex;
@@ -126,7 +126,7 @@
 		font-size: 11px;
 	}
 	.num.on {
-		color: var(--accent-text);
+		color: var(--ink);
 	}
 	.tab-name {
 		font-size: 15px;

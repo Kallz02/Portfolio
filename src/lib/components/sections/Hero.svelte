@@ -1,10 +1,11 @@
 <!--
-	Hero — the big name, section index, about + buttons, portrait and the status strip.
+	Hero — name, role, about + buttons, portrait and the status strip, all on the first ridge picture.
 	The entrance (word rise, wipes, fades) is CSS keyframes and replays each time the hero returns.
 -->
 <script lang="ts">
-	import { parallax } from '#lib/actions/parallax.ts';
-	import { profile, sections } from '#lib/data/profile.ts';
+	import { profile } from '#lib/data/profile.ts';
+
+	const github = `https://github.com/${profile.github}`;
 
 	// Replay the entrance each time the hero comes back on screen: while it is fully off screen
 	// `out` sets `animation: none`, and removing it restarts the keyframes.
@@ -20,112 +21,71 @@
 
 <section id="top" class:out bind:this={section}>
 	<div class="wrap">
-		<div class="nameblock">
-			<h1 use:parallax={0.18}>
+		<div class="grid12 intro">
+			<h1>
 				<span class="line"><span class="word" style="--d: 0ms">{profile.first}</span></span>
 				<span class="line"><span class="word" style="--d: 120ms">{profile.last}</span></span>
 			</h1>
 
-			<a
-				class="scroll"
-				href="#capabilities"
-				aria-label="Scroll to Capabilities"
-				use:parallax={0.32}
-			>
-				<span class="scroll-in">
-					<span class="scroll-label">(Scroll)</span>
-					<span class="scroll-arrow" aria-hidden="true">↓</span>
-				</span>
-			</a>
-		</div>
-
-		<div class="gap-40"></div>
-		<hr class="rule" />
-
-		<div class="grid12 intro">
-			<div class="index">
-				<span class="mono">Index</span>
-				<nav aria-label="Sections">
-					<ul>
-						{#each sections as s, i (s.id)}
-							<li style="--i: {i}">
-								<a href={'#' + s.id}>
-									<span class="num">{s.num}</span>
-									<span class="label">{s.label}</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</nav>
-			</div>
+			<p class="role">{profile.role} <span>{profile.place}</span></p>
 
 			<div class="about">
-				<span class="mono">About</span>
 				<p class="about-copy">{profile.about}</p>
 				<div class="buttons">
 					<a class="btn primary" href={'mailto:' + profile.email}>Email me →</a>
-					<a class="btn secondary" href={profile.resume} target="_blank" rel="noreferrer">
-						Résumé ↓
-					</a>
+					<a class="btn secondary" href={github} target="_blank" rel="noreferrer">GitHub ↗</a>
 				</div>
 			</div>
 
 			<div class="portrait">
-				<div class="portrait-box">
-					<img src={profile.photo} alt={profile.photoAlt} width="640" height="300" />
-				</div>
-				<span class="mono caption">Fig. 1 — {profile.first} {profile.last}</span>
+				<img src={profile.photo} alt={profile.photoAlt} width="440" height="290" />
 			</div>
 		</div>
 
-		<div class="gap-48"></div>
-		<hr class="rule heavy" />
-
-		<div class="grid12 status">
+		<div class="status">
 			{#each profile.status as s, i (s.label)}
 				<div class="status-cell" style="--i: {i}">
 					<span class="mono">{s.label}</span>
 					<span class="value">
-						{#if s.live}<span class="dot" aria-hidden="true">●</span>{/if}{s.value}
+						{#if s.live}<span class="dot" aria-hidden="true"></span>{/if}{s.value}
 					</span>
 				</div>
 			{/each}
 			<div class="status-cell" style="--i: {profile.status.length}">
-				<span class="mono">Résumé</span>
+				<span class="mono">GitHub</span>
 				<span class="value">
-					<a class="download draw" href={profile.resume} target="_blank" rel="noreferrer">
-						Download PDF ↓
-					</a>
+					<a class="github" href={github} target="_blank" rel="noreferrer">{profile.github} ↗</a>
 				</span>
 			</div>
 		</div>
-
-		<hr class="rule" />
-		<div class="bottom"></div>
 	</div>
 </section>
 
 <style>
 	section {
-		padding-top: 0;
+		padding-bottom: 110px;
+	}
+	/* small labels sit on the darkest ridges here */
+	:global(html.light) section {
+		--gray: #444444;
 	}
 
-	/* ---------- Name block ---------- */
-	.nameblock {
-		position: relative;
-		/* parallax pushes the name down; clip it at the block's bottom so it sinks behind the rule */
-		clip-path: inset(-200px -100vw 0 -100vw);
-		padding-top: 10px;
+	/* ---------- Name, role, about, portrait ---------- */
+	.intro {
+		grid-template-rows: auto auto;
+		align-items: start;
 	}
 
 	h1 {
-		margin: 0;
-		font-size: clamp(72px, 18.6vw, 268px);
+		grid-column: 1 / 10;
+		grid-row: 1;
+		margin: 10px 0 0 -0.03em;
+		font-size: clamp(120px, 17.5vw, 268px);
 		font-weight: 700;
 		letter-spacing: -0.06em;
-		line-height: 0.84;
+		line-height: 0.88;
+		white-space: nowrap;
 		color: var(--ink);
-		margin-left: -0.03em;
 	}
 
 	.line {
@@ -134,161 +94,50 @@
 		/* room for descenders (the y in Akshay) inside the clip, without changing line spacing */
 		padding-bottom: 0.14em;
 		margin-bottom: -0.14em;
+		/* and for the first letter, which the tight tracking pulls out of the box */
+		padding-left: 0.02em;
+		margin-left: -0.02em;
 	}
 
 	.word {
 		display: block;
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		.word {
-			animation: rise 900ms var(--ease-out) both;
-			animation-delay: var(--d, 0ms);
-		}
-		@keyframes rise {
-			from {
-				transform: translateY(100%);
-			}
-			to {
-				transform: translateY(0);
-			}
-		}
-	}
-
-	.scroll {
-		position: absolute;
-		top: 32px;
-		right: 0;
-		width: 210px;
-		height: 210px;
-		background: var(--accent);
-		color: var(--on-accent);
-		display: block;
-		overflow: hidden;
-	}
-	.scroll-in {
-		position: absolute;
-		inset: 0;
-		display: block;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.scroll-in {
-			animation: scroll-in 800ms var(--ease-out) both;
-			animation-delay: 350ms;
-		}
-		@keyframes scroll-in {
-			from {
-				opacity: 0;
-				transform: translateX(40px);
-			}
-			to {
-				opacity: 1;
-				transform: translateX(0);
-			}
-		}
-	}
-	.scroll-label {
-		position: absolute;
-		top: 16px;
-		left: 16px;
-		font-family: var(--font-mono);
-		font-size: 11px;
-		line-height: 16px;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--on-accent);
-	}
-	.scroll-arrow {
-		position: absolute;
-		left: 16px;
-		top: 70px;
-		font-size: 120px;
-		line-height: 1;
-		font-weight: 300;
-		color: var(--on-accent);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.scroll-arrow {
-			animation: bob 2s ease-in-out infinite;
-		}
-		@keyframes bob {
-			0%,
-			100% {
-				transform: translateY(0);
-			}
-			50% {
-				transform: translateY(10px);
-			}
-		}
-	}
-
-	/* ---------- Spacing ---------- */
-	.gap-40 {
-		height: 40px;
-	}
-	.gap-48 {
-		height: 48px;
-	}
-	.bottom {
-		height: 110px;
-	}
-
-	/* ---------- Intro row ---------- */
-	.intro {
-		padding-top: 20px;
-		align-items: start;
-	}
-
-	.index {
-		grid-column: 1 / 4;
-	}
-	.index nav {
-		margin-top: 12px;
-	}
-	.index ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.index li {
-		line-height: 34px;
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.index li {
-			animation: fade-rise 600ms var(--ease-out) both;
-			animation-delay: calc(500ms + var(--i, 0) * 70ms);
-		}
-	}
-	.index a {
-		display: inline-flex;
-		align-items: baseline;
-		gap: 0.55em;
-		font-size: 20px;
+	.role {
+		grid-column: 10 / 13;
+		grid-row: 1;
+		margin: 32px 0 0;
+		font-size: clamp(22px, 2.1vw, 30px);
 		font-weight: 500;
-		color: var(--ink);
+		line-height: 1.2;
+		letter-spacing: -0.03em;
 	}
-	.index .num {
-		color: var(--accent-text);
-	}
-	.index .label {
-		display: inline-block;
-		transition: transform 200ms var(--ease-out);
-	}
-	.index a:hover .label {
-		transform: translateX(6px);
+	.role span {
+		display: block;
+		margin-top: 4px;
+		font-size: 20px;
+		letter-spacing: -0.02em;
 	}
 
 	.about {
-		grid-column: 4 / 9;
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
+		position: relative;
+		grid-column: 1 / 7;
+		grid-row: 2;
+		margin-top: 56px;
+	}
+	/* Holds the mist back behind the text (dark theme only: --shade is clear in light). */
+	.about::before {
+		content: '';
+		position: absolute;
+		inset: -70px -90px -60px;
+		z-index: -1;
+		background: radial-gradient(closest-side, var(--shade) 45%, transparent);
 	}
 	.about-copy {
-		margin: 12px 0 0;
-		font-size: clamp(22px, 2.4vw, 34px);
+		margin: 0;
+		font-size: clamp(20px, 2.1vw, 30px);
 		font-weight: 500;
-		line-height: 1.18;
+		line-height: 1.22;
 		letter-spacing: -0.03em;
 		color: var(--ink);
 	}
@@ -298,7 +147,78 @@
 		flex-wrap: wrap;
 		gap: 12px;
 	}
+
+	.portrait {
+		grid-column: 9 / 13;
+		grid-row: 1 / 3;
+		align-self: end;
+		overflow: hidden;
+		border: 1px solid var(--soft);
+	}
+	.portrait img {
+		width: 100%;
+		aspect-ratio: 440 / 290;
+		height: auto;
+		object-fit: cover;
+		object-position: 62% 30%;
+		transition: transform 600ms var(--ease-out);
+	}
+	.portrait:hover img {
+		transform: scale(1.03);
+	}
+
+	/* ---------- Status row ---------- */
+	.status {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		column-gap: var(--gutter);
+		margin-top: 40px;
+		padding-top: 18px;
+		border-top: 1px solid var(--soft);
+	}
+	.status-cell {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-height: 60px;
+	}
+	.status-cell + .status-cell {
+		border-left: 1px solid var(--soft);
+		padding-left: 12px;
+	}
+	.value {
+		font-size: 17px;
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--ink);
+	}
+	.dot {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 10px;
+		border-radius: 50%;
+		background: var(--accent);
+	}
+	.github {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 5px;
+	}
+	.github:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	/* ---------- Entrance ---------- */
 	@media (prefers-reduced-motion: no-preference) {
+		.word {
+			animation: rise 900ms var(--ease-out) both;
+			animation-delay: var(--d, 0ms);
+		}
+		.role {
+			animation: fade-rise 600ms var(--ease-out) both;
+			animation-delay: 350ms;
+		}
 		.about-copy {
 			animation: fade-rise 600ms var(--ease-out) both;
 			animation-delay: 450ms;
@@ -307,170 +227,141 @@
 			animation: fade-rise 600ms var(--ease-out) both;
 			animation-delay: 600ms;
 		}
-		@keyframes fade-rise {
-			from {
-				opacity: 0;
-				transform: translateY(12px);
-			}
-			to {
-				opacity: 1;
-				transform: translateY(0);
-			}
-		}
-	}
-
-	.portrait {
-		grid-column: 9 / 13;
-	}
-	.portrait-box {
-		overflow: hidden;
-		border: 1px solid var(--soft);
-	}
-	.portrait img {
-		width: 100%;
-		height: 300px;
-		object-fit: cover;
-		object-position: 62% 30%;
-		transition: transform 600ms var(--ease-out);
-	}
-	.portrait:hover img {
-		transform: scale(1.03);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.portrait-box {
+		.portrait {
 			animation: portrait-wipe 1200ms var(--ease-out) both;
 			animation-delay: 300ms;
 		}
-		@keyframes portrait-wipe {
-			from {
-				clip-path: inset(100% 0 0 0);
-			}
-			to {
-				clip-path: inset(0 0 0 0);
-			}
-		}
-	}
-	.caption {
-		display: block;
-		margin-top: 12px;
-	}
-
-	/* ---------- Status row ---------- */
-	.status {
-		min-height: 84px;
-	}
-	.status-cell {
-		grid-column: span 3;
-		padding-top: 18px;
-		display: flex;
-		flex-direction: column;
-		min-height: 84px;
-	}
-	.status-cell + .status-cell {
-		border-left: 1px solid var(--soft);
-		padding-left: 12px;
-	}
-	@media (prefers-reduced-motion: no-preference) {
 		.status-cell {
 			animation: fade-rise 600ms var(--ease-out) both;
 			animation-delay: calc(700ms + var(--i, 0) * 80ms);
 		}
-	}
-	.value {
-		margin-top: 4px;
-		font-size: 18px;
-		font-weight: 500;
-		color: var(--ink);
-	}
-	.dot {
-		color: var(--accent-text);
-		margin-right: 6px;
-	}
-	@media (prefers-reduced-motion: no-preference) {
 		.dot {
 			animation: pulse 2s ease-in-out infinite;
 		}
-		@keyframes pulse {
-			0%,
-			100% {
-				opacity: 1;
-			}
-			50% {
-				opacity: 0.35;
-			}
+		.out .word,
+		.out .role,
+		.out .about-copy,
+		.out .buttons,
+		.out .portrait,
+		.out .status-cell {
+			animation: none;
 		}
 	}
-	.download {
-		color: var(--ink);
+	@keyframes rise {
+		from {
+			transform: translateY(100%);
+		}
+	}
+	@keyframes fade-rise {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+	}
+	@keyframes portrait-wipe {
+		from {
+			clip-path: inset(100% 0 0 0);
+		}
+		to {
+			clip-path: inset(0 0 0 0);
+		}
+	}
+	@keyframes pulse {
+		50% {
+			opacity: 0.35;
+		}
 	}
 
-	/* ---------- Tablet ---------- */
+	/* ---------- Tablet: the name takes the width, about and portrait share the next row ---------- */
 	@media (max-width: 1023px) {
-		.scroll {
-			display: none;
-		}
-		.index {
-			grid-column: 1 / 5;
-		}
-		.about {
-			grid-column: 5 / 13;
-		}
-		.portrait {
-			grid-column: 1 / 13;
-			margin-top: 32px;
-		}
-		.portrait img {
-			height: 320px;
-		}
-	}
-
-	/* ---------- Mobile ---------- */
-	@media (max-width: 639px) {
-		.index,
-		.about,
-		.portrait {
+		h1 {
 			grid-column: 1 / -1;
+			font-size: 25vw;
 		}
-		/* phone: lead with About + photo; the section index comes last */
-		.about {
-			order: 1;
-		}
-		.portrait {
-			order: 2;
+		.role {
+			grid-column: 1 / -1;
+			grid-row: 2;
 			margin-top: 28px;
 		}
-		.index {
-			order: 3;
-			margin-top: 36px;
+		.role span {
+			display: inline;
+			margin-left: 10px;
+			font-size: inherit;
+			color: var(--gray);
 		}
-		.portrait img {
-			height: 260px;
+		.about {
+			grid-column: 1 / 8;
+			grid-row: 3;
+			margin-top: 28px;
+		}
+		.portrait {
+			grid-column: 8 / 13;
+			grid-row: 3;
+			align-self: start;
+			margin-top: 34px;
 		}
 		.status {
-			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			column-gap: var(--gutter);
-			row-gap: 16px;
-			padding: 18px 0;
-			min-height: 0;
+			row-gap: 20px;
 		}
-		.status-cell {
-			grid-column: auto;
-			padding-top: 0;
-			min-height: 0;
-		}
-		.status-cell + .status-cell {
+		.status-cell:nth-child(3) {
 			border-left: 0;
 			padding-left: 0;
 		}
 	}
-	.out .word,
-	.out .scroll-in,
-	.out .index li,
-	.out .about-copy,
-	.out .buttons,
-	.out .portrait-box,
-	.out .status-cell {
-		animation: none;
+
+	/* ---------- Phone: one column, the status strip becomes a list ---------- */
+	@media (max-width: 639px) {
+		section {
+			padding-bottom: 80px;
+		}
+		h1 {
+			margin-top: 8px;
+			font-size: 29vw;
+		}
+		.role {
+			margin-top: 20px;
+			font-size: 19px;
+		}
+		.role span {
+			margin-left: 6px;
+		}
+		.about,
+		.portrait {
+			grid-column: 1 / -1;
+		}
+		.about {
+			margin-top: 14px;
+		}
+		.about::before {
+			inset: -70px -20px -40px;
+		}
+		.portrait {
+			grid-row: 4;
+			margin-top: 36px;
+		}
+		.status {
+			grid-template-columns: 1fr;
+			row-gap: 0;
+			margin-top: 28px;
+			padding-top: 0;
+			border-top: 0;
+		}
+		.status-cell,
+		.status-cell + .status-cell {
+			flex-direction: row;
+			align-items: baseline;
+			gap: 0;
+			min-height: 0;
+			padding: 12px 0;
+			border-left: 0;
+			border-top: 1px solid var(--soft);
+		}
+		.status-cell .mono {
+			flex: 0 0 76px;
+		}
+		.value {
+			font-size: 16px;
+		}
 	}
 </style>

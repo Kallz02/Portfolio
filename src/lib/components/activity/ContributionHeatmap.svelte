@@ -77,7 +77,7 @@
 			<span style="grid-row: 6">Fri</span>
 		</div>
 		<div class="scroll" bind:this={scroller}>
-			<div class="months" style="grid-template-columns: repeat({weeks.length}, 12px)">
+			<div class="months" style="grid-template-columns: repeat({weeks.length}, var(--cell))">
 				{#each monthLabels as m (m.week)}
 					<span class="month" style="grid-column: {m.week + 1}">{m.label}</span>
 				{/each}
@@ -107,6 +107,8 @@
 
 <style>
 	.heat-col {
+		--cell: 13px;
+		--gap: 3px;
 		grid-column: 1 / 9;
 		min-width: 0;
 	}
@@ -121,15 +123,15 @@
 	.days {
 		flex: 0 0 28px;
 		display: grid;
-		grid-template-rows: repeat(7, 12px);
-		row-gap: 2px;
+		grid-template-rows: repeat(7, var(--cell));
+		row-gap: var(--gap);
 		padding-top: 17px;
 		font-family: var(--font-mono);
 		font-size: 9px;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 		color: var(--gray);
-		line-height: 12px;
+		line-height: var(--cell);
 	}
 	.scroll {
 		overflow-x: auto;
@@ -138,7 +140,7 @@
 	}
 	.months {
 		display: grid;
-		column-gap: 2px;
+		column-gap: var(--gap);
 		height: 17px;
 		font-family: var(--font-mono);
 		font-size: 9px;
@@ -152,14 +154,15 @@
 	.grid {
 		display: grid;
 		grid-auto-flow: column;
-		grid-template-rows: repeat(7, 12px);
-		grid-auto-columns: 12px;
-		gap: 2px;
+		grid-template-rows: repeat(7, var(--cell));
+		grid-auto-columns: var(--cell);
+		gap: var(--gap);
 	}
 	.cell {
-		width: 12px;
-		height: 12px;
+		width: var(--cell);
+		height: var(--cell);
 		display: block;
+		border-radius: 3px;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.heat.on .cell {
@@ -184,8 +187,15 @@
 		width: 11px;
 		height: 11px;
 		display: block;
+		border-radius: 3px;
 	}
 
+	@media (max-width: 1399px) {
+		.heat-col {
+			--cell: 12px;
+			--gap: 2px;
+		}
+	}
 	@media (max-width: 1023px) {
 		.heat-col {
 			grid-column: 1 / -1;

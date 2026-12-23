@@ -16,24 +16,25 @@
 
 <style>
 	footer {
-		background: var(--band);
 		min-height: 72px;
 		display: flex;
 		align-items: center;
 	}
+	.wrap {
+		flex: 1;
+	}
 	.footer-row {
-		width: 100%;
 		align-items: center;
 		font-size: 13px;
 	}
 	.copyright {
 		grid-column: 1 / 7;
-		color: var(--band-ink);
+		color: var(--gray);
 	}
 	.totop {
 		grid-column: 7 / 13;
 		justify-self: end;
-		color: var(--band-ink);
+		color: var(--gray);
 	}
 
 	@media (max-width: 639px) {

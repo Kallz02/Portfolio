@@ -52,6 +52,6 @@
 		cursor: pointer;
 	}
 	.clear:hover {
-		color: var(--accent-text);
+		color: var(--ink);
 	}
 </style>

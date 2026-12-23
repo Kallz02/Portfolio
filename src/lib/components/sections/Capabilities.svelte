@@ -45,7 +45,7 @@
 						<span class="gtitle" use:reveal={'rise'}>{g.group}</span>
 					</span>
 				</div>
-				<span class="hint mono accent" aria-live="polite">{hint(g.tools)}</span>
+				<span class="hint mono" aria-live="polite">{hint(g.tools)}</span>
 			</div>
 
 			<div class="wall">
@@ -100,7 +100,7 @@
 		display: inline-block; /* use:reveal animates its transform */
 		font-family: var(--font-mono);
 		font-size: 15px;
-		color: var(--accent-text);
+		color: var(--gray);
 	}
 	.gtitle {
 		font-size: clamp(24px, 2.4vw, 34px);
@@ -109,6 +109,7 @@
 	}
 	.hint {
 		text-align: right;
+		color: var(--ink);
 	}
 
 	.wall {

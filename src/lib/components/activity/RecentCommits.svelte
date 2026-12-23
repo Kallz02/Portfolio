@@ -29,7 +29,7 @@
 		<span class="date mono">{formatDate(commit.date)}</span>
 		<span class="repo">{commit.repo}</span>
 		<span class="msg">{commit.message}</span>
-		<span class="kind mono accent">Commit</span>
+		<span class="kind mono">Commit</span>
 	</a>
 {/each}
 
@@ -45,7 +45,7 @@
 		transition: background-color 200ms;
 	}
 	.commit:first-child {
-		border-top-color: var(--ink);
+		border-top: 0;
 	}
 	.commit:hover {
 		background: var(--paper);

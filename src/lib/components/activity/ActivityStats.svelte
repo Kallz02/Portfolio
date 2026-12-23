@@ -77,7 +77,7 @@
 
 <div class="stats" bind:this={el}>
 	<div class="stat" use:reveal style="--d: 0ms">
-		<span class="value accent-value">{shownTotal.toLocaleString('en-US')}</span>
+		<span class="value">{shownTotal.toLocaleString('en-US')}</span>
 		<span class="mono">Contributions in the last year</span>
 	</div>
 	<div class="stat" use:reveal style="--d: 120ms">
@@ -95,12 +95,18 @@
 		grid-column: 9 / 13;
 		display: flex;
 		flex-direction: column;
-		gap: 22px;
 	}
 	.stat {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
+		padding: 12px 0;
+	}
+	.stat:first-child {
+		padding-top: 0;
+	}
+	.stat + .stat {
+		border-top: 1px solid var(--soft);
 	}
 	.value {
 		font-size: 44px;
@@ -108,9 +114,6 @@
 		letter-spacing: -0.04em;
 		line-height: 1;
 		color: var(--ink);
-	}
-	.accent-value {
-		color: var(--accent-text);
 	}
 
 	@media (max-width: 1023px) {
@@ -121,6 +124,10 @@
 		}
 		.stat {
 			flex: 1;
+			padding: 0;
+		}
+		.stat + .stat {
+			border-top: 0;
 		}
 		.value {
 			font-size: 34px;

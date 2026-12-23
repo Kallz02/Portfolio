@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { fly } from 'svelte/transition';
+	import Mark from '#lib/components/layout/Mark.svelte';
 	import MobileMenu from '#lib/components/layout/MobileMenu.svelte';
 	import ThemeToggle from '#lib/components/layout/ThemeToggle.svelte';
 	import { sections } from '#lib/data/profile.ts';
@@ -69,9 +70,9 @@
 	}
 </script>
 
-<header>
+<header class:scrolled={progress > 0}>
 	<div class="wrap bar">
-		<a class="brand" href="#top">AK</a>
+		<a class="brand" href="#top" aria-label="AK, back to top"><Mark /></a>
 
 		<div class="current">
 			{#key active}
@@ -86,7 +87,7 @@
 			{/key}
 		</div>
 
-		<span class="mono accent mobile-current">
+		<span class="mono mobile-current">
 			{active > -1 ? `${sections[active].num} ${sections[active].label}` : 'Home'}
 		</span>
 
@@ -137,7 +138,22 @@
 		top: 0;
 		z-index: 50;
 		height: var(--header-h);
-		background: var(--bg);
+	}
+
+	/* Clear over the first screen, frosted once the page scrolls. On a pseudo-element: a blur on the
+	   header itself would trap the full-screen menu inside it. */
+	header::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: color-mix(in srgb, var(--bg) 72%, transparent);
+		backdrop-filter: blur(16px);
+		opacity: 0;
+		transition: opacity 250ms;
+	}
+	.scrolled::before {
+		opacity: 1;
 	}
 
 	.bar {
@@ -148,9 +164,7 @@
 	}
 
 	.brand {
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: -0.04em;
+		font-size: 24px;
 		color: var(--ink);
 	}
 
@@ -176,8 +190,7 @@
 		}
 
 		.brand {
-			flex: 0 0 115px;
-			width: 115px;
+			flex: 0 0 60px;
 			font-size: 26px;
 		}
 
@@ -189,15 +202,15 @@
 		.current-in {
 			display: flex;
 			align-items: center;
-			gap: 12px;
-			font-size: 26px;
-			font-weight: 700;
-			letter-spacing: -0.04em;
+			gap: 10px;
+			font-size: 20px;
+			font-weight: 600;
+			letter-spacing: -0.03em;
 			white-space: nowrap;
 		}
 
 		.current-in .num {
-			color: var(--accent-text);
+			color: var(--gray);
 		}
 
 		.current-in .title {
@@ -206,6 +219,7 @@
 
 		.counter {
 			display: block;
+			margin-right: 28px;
 		}
 
 		.arrow {
@@ -260,8 +274,6 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 1px;
-		background: var(--soft);
 	}
 
 	.progress {
@@ -269,7 +281,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		height: 3px;
+		height: 2px;
 		background: var(--accent);
 		transform-origin: left;
 		will-change: transform;

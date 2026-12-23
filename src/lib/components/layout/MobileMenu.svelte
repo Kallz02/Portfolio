@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
 	import { fade, fly } from 'svelte/transition';
+	import Mark from '#lib/components/layout/Mark.svelte';
 	import ThemeToggle from '#lib/components/layout/ThemeToggle.svelte';
 	import { profile, sections } from '#lib/data/profile.ts';
 	import { ms } from '#lib/motion.ts';
@@ -34,7 +35,8 @@
 			document.documentElement.style.overflow = '';
 			if (wasOpen) {
 				wasOpen = false;
-				trigger?.focus();
+				// a plain focus() would stop the smooth scroll to the chosen section
+				trigger?.focus({ preventScroll: true });
 			}
 		}
 		return () => {
@@ -80,7 +82,7 @@
 		transition:fade={{ duration: ms(200) }}
 	>
 		<div class="menu-top">
-			<span class="brand">AK</span>
+			<span class="brand"><Mark /></span>
 			<button
 				type="button"
 				class="icon-btn close"
@@ -133,9 +135,7 @@
 	}
 
 	.brand {
-		font-size: 22px;
-		font-weight: 700;
-		letter-spacing: -0.04em;
+		font-size: 24px;
 		color: var(--ink);
 	}
 
@@ -196,7 +196,7 @@
 	}
 
 	.menu-row .num {
-		color: var(--accent-text);
+		color: var(--gray);
 	}
 
 	.menu-row .label {

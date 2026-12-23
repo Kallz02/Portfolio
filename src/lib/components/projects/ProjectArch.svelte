@@ -1,6 +1,6 @@
 <!--
-	Architecture diagram for projects that have `arch` (InstafakeDetect):
-	three clients → one API → one model. Pure CSS connectors, no SVG.
+	Architecture diagram for projects that have `arch` (Neutrafi):
+	three clients → one hub → one base. Pure CSS connectors, no SVG.
 -->
 <script lang="ts">
 	import { reveal } from '#lib/actions/reveal.ts';
@@ -10,7 +10,7 @@
 </script>
 
 <div class="arch">
-	<p class="mono accent">Architecture</p>
+	<p class="mono heading">Architecture</p>
 
 	<div class="clients" use:reveal>
 		{#each arch.clients as client (client.name)}
@@ -25,19 +25,18 @@
 		<span class="tick"></span>
 		<span class="tick"></span>
 		<span class="tick"></span>
-		<span class="arrow">↓</span>
 	</div>
 
-	<div class="api" use:reveal style="--d: 120ms">
-		<p class="name">{arch.api.name}</p>
-		<p class="mono note">{arch.api.note}</p>
+	<div class="hub" use:reveal style="--d: 120ms">
+		<p class="name">{arch.hub.name}</p>
+		<p class="mono note">{arch.hub.note}</p>
 	</div>
 
-	<p class="down" aria-hidden="true">↓</p>
+	<span class="down" aria-hidden="true"></span>
 
-	<div class="model" use:reveal style="--d: 240ms">
-		<p class="name">{arch.model.name}</p>
-		<p class="mono note">{arch.model.note}</p>
+	<div class="base" use:reveal style="--d: 240ms">
+		<p class="name">{arch.base.name}</p>
+		<p class="mono note">{arch.base.note}</p>
 	</div>
 </div>
 
@@ -47,6 +46,9 @@
 		background: var(--paper);
 		border: 1px solid var(--ink);
 		padding: 20px 24px 28px;
+	}
+	.heading {
+		margin: 0;
 	}
 	.name {
 		margin: 0;
@@ -79,7 +81,7 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--g);
-		height: 70px;
+		height: 62px;
 	}
 	.tick {
 		position: relative;
@@ -111,54 +113,40 @@
 	.tick:nth-child(3)::after {
 		right: 50%;
 	}
-	/* middle continues down from the bus to the API */
+	/* middle continues down from the bus to the hub */
 	.tick:nth-child(2)::before {
-		height: 40px;
-	}
-	.arrow {
-		position: absolute;
-		left: 50%;
-		top: 42px;
-		transform: translateX(-50%);
-		font-size: 15px;
-		line-height: 1;
-		color: var(--ink);
+		height: 62px;
 	}
 
-	/* ---- API + model tiers ---- */
-	.api,
-	.model {
+	/* ---- hub + base tiers ---- */
+	.hub,
+	.base {
 		width: 60%;
 		margin-inline: auto;
 		padding: 16px;
 	}
-	.api {
-		background: var(--accent);
-		color: var(--on-accent);
-	}
-	.api .name {
-		font-size: 17px;
-	}
-	.api .note {
-		color: var(--on-accent);
-	}
-	.model {
+	.hub {
 		background: var(--ink);
 		color: var(--bg);
 	}
-	.model .name {
+	.hub .name {
 		font-size: 17px;
 	}
-	.model .note {
+	.hub .note {
 		color: var(--bg);
-		opacity: 0.7;
+	}
+	.base {
+		border: 1px solid var(--ink);
+	}
+	.base .name {
+		font-size: 17px;
 	}
 	.down {
-		margin: 10px 0;
-		text-align: center;
-		font-size: 15px;
-		line-height: 1;
-		color: var(--ink);
+		display: block;
+		width: 1px;
+		height: 32px;
+		margin-inline: auto;
+		background: var(--ink);
 	}
 
 	@media (max-width: 639px) {
@@ -166,7 +154,7 @@
 			--g: 10px;
 			padding: 16px 14px 22px;
 		}
-		/* phones: clients stack, the bus becomes a single arrow */
+		/* phones: clients stack, the bus becomes a single line */
 		.clients {
 			grid-template-columns: 1fr;
 		}
@@ -175,16 +163,22 @@
 		}
 		.connector {
 			display: block;
-			height: 40px;
+			height: 32px;
 		}
 		.tick {
 			display: none;
 		}
-		.arrow {
-			top: 12px;
+		.tick:nth-child(2) {
+			display: block;
 		}
-		.api,
-		.model {
+		.tick:nth-child(2)::before {
+			height: 32px;
+		}
+		.tick::after {
+			display: none;
+		}
+		.hub,
+		.base {
 			width: 100%;
 		}
 	}

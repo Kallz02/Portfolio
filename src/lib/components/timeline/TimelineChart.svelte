@@ -160,8 +160,8 @@
 			color 300ms;
 	}
 	.yr.on {
-		background: var(--accent);
-		color: var(--on-accent);
+		background: var(--ink);
+		color: var(--bg);
 	}
 	/* `use:reveal` owns the .yr transition, so keep the fill transition alongside it. */
 	@media (prefers-reduced-motion: no-preference) {
@@ -178,7 +178,7 @@
 	/* ---- milestones ---- */
 	.axis {
 		position: relative;
-		height: 2px;
+		height: 1px;
 		background: var(--ink);
 	}
 	.ms {
@@ -269,10 +269,10 @@
 		transition: opacity 150ms;
 	}
 	.bar.work {
-		background: var(--ink);
+		background: var(--gray);
 	}
 	.bar.edu {
-		background: transparent;
+		background: var(--paper);
 		border: 1.5px solid var(--ink);
 	}
 	.bar.now {
@@ -308,7 +308,7 @@
 		opacity: 0.85;
 	}
 	.row.sel .bar {
-		outline: 3px solid var(--accent);
+		outline: 1.5px solid var(--ink);
 		outline-offset: 4px;
 	}
 	.row.sel .label {
@@ -322,7 +322,7 @@
 		top: 50%;
 		right: 0;
 		height: 0;
-		border-top: 1px dashed var(--accent);
+		border-top: 1px dashed var(--soft);
 		pointer-events: none;
 	}
 	.hint {
