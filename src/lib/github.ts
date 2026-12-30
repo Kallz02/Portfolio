@@ -206,22 +206,25 @@ const CACHE_MS = 3_600_000;
 /**
  * Browser only. `loadActivity`, cached in localStorage for an hour so reloads don't spend the
  * visitor's GitHub calls. Parts that fail keep `fallback` (the build data).
- * Resolves `null` when GitHub was unreachable: keep the build data.
+ * A new deploy (`version`) drops the cache. Resolves `null` when GitHub was unreachable: keep the
+ * build data.
  */
 export async function loadActivityCached(
 	fetchFn: typeof globalThis.fetch,
-	fallback: Activity
+	fallback: Activity,
+	version: string
 ): Promise<Activity | null> {
 	try {
 		const cached = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null');
-		if (cached && Date.now() - cached.at < CACHE_MS) return cached.data as Activity;
+		if (cached?.version === version && Date.now() - cached.at < CACHE_MS)
+			return cached.data as Activity;
 	} catch {
 		// unreadable or blocked storage: load fresh
 	}
 	const fresh = await loadActivity(fetchFn, fallback);
 	if (fresh.source !== 'github') return null;
 	try {
-		localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: fresh }));
+		localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), version, data: fresh }));
 	} catch {
 		// storage full or blocked: skip the cache
 	}

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { sampleActivity, type Activity } from '#lib/data/activity.ts';
-import { loadActivity } from '#lib/github.ts';
+import { loadActivity, loadActivityCached } from '#lib/github.ts';
 
 const DAY = 86_400_000;
 const AS_OF = '2026-12-02'; // a Wednesday: the heatmap gets 54 weeks with 3 empty cells at the end
@@ -106,6 +106,24 @@ test('organization repos: commits are listed and weigh the language mix', async 
 		{ name: 'Kotlin', pct: 25 }
 	]);
 	assert.equal(a.topLanguage, 'Rust');
+});
+
+test('browser cache: reused within a deploy, dropped by a new one', async () => {
+	const store = new Map<string, string>();
+	Object.defineProperty(globalThis, 'localStorage', {
+		value: {
+			getItem: (k: string) => store.get(k) ?? null,
+			setItem: (k: string, v: string) => store.set(k, v)
+		}
+	});
+	const load = async (total: number, version: string) => {
+		const data = { ...contributions, total: { lastYear: total } };
+		const fetchFn = fakeFetch({ 'github-contributions-api': data });
+		return (await loadActivityCached(fetchFn, sampleActivity, version))?.total;
+	};
+	assert.equal(await load(1, 'v1'), 1);
+	assert.equal(await load(2, 'v1'), 1);
+	assert.equal(await load(3, 'v2'), 3);
 });
 
 test('sample commits have unique shas (RecentCommits keys on sha)', () => {

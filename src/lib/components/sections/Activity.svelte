@@ -5,6 +5,7 @@
 	It keeps the last good data on failure.
 -->
 <script lang="ts">
+	import { version } from '$app/env';
 	import ActivityRow from '#lib/components/activity/ActivityRow.svelte';
 	import ActivityStats from '#lib/components/activity/ActivityStats.svelte';
 	import ContributionHeatmap from '#lib/components/activity/ContributionHeatmap.svelte';
@@ -23,7 +24,7 @@
 
 	$effect(() => {
 		const refresh = () =>
-			loadActivityCached(fetch, data)
+			loadActivityCached(fetch, data, version)
 				.then((fresh) => {
 					if (fresh) live = fresh;
 				})

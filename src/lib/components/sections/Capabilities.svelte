@@ -171,8 +171,9 @@
 		section {
 			padding-bottom: 80px;
 		}
+		/* it would wrap and push the tools down under the finger, so the tap would miss */
 		.hint {
-			text-align: left;
+			display: none;
 		}
 	}
 </style>
