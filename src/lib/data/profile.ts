@@ -15,7 +15,7 @@ export const profile = {
 	place: 'Bengaluru',
 	email,
 	about:
-		'Software engineer building mobile apps and backend services with Java, Kotlin and Spring Boot — currently at Signify, Bengaluru.',
+		'Software engineer building apps and backend services with Rust, Go, TypeScript, Flutter, Java, Kotlin and Spring Boot — currently at Signify, Bengaluru.',
 	photo,
 	photoAlt: 'Akshay Kalathil',
 	status: [
