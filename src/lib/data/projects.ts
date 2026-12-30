@@ -50,7 +50,20 @@ export const projects: Project[] = [
 			'Live system audio on macOS, Windows 11 and Linux',
 			'The same correction inside a DAW as a CLAP, VST3 or AU plugin'
 		],
-		tools: ['Rust', 'TypeScript', 'React', 'Tauri', 'React Native', 'Swift', 'Kotlin'],
+		tools: [
+			'Rust',
+			'TypeScript',
+			'React',
+			'Tauri',
+			'React Native',
+			'Expo',
+			'Swift',
+			'Kotlin',
+			'Next.js',
+			'Tailwind CSS',
+			'Cloudflare',
+			'GitHub Actions'
+		],
 		links: [
 			{ label: 'View on GitHub', href: 'https://github.com/neutrafi/neutrafi', primary: true },
 			{ label: 'neutrafi.com', href: 'https://neutrafi.com/' },
@@ -96,7 +109,19 @@ export const projects: Project[] = [
 			'Files encrypted on the device; only what changed is uploaded',
 			'Two-way folder sync with conflict review, and backups as a drive in the file manager'
 		],
-		tools: ['Flutter', 'Dart', 'Go', 'WebAssembly', 'TypeScript', 'Next.js', 'Docker'],
+		tools: [
+			'Flutter',
+			'Dart',
+			'Go',
+			'WebAssembly',
+			'TypeScript',
+			'Next.js',
+			'Tailwind CSS',
+			'Docker',
+			'Kubernetes',
+			'Cloudflare',
+			'GitHub Actions'
+		],
 		links: [
 			{ label: 'View on GitHub', href: 'https://github.com/SyncterOrg/Syncter', primary: true },
 			{ label: 'syncter.com', href: 'https://syncter.com/' },
@@ -146,11 +171,15 @@ export const projects: Project[] = [
 			'TypeScript',
 			'React',
 			'React Native',
+			'Expo',
 			'Next.js',
+			'Tailwind CSS',
 			'Java',
 			'Spring Boot',
 			'Postgres',
-			'Docker'
+			'Docker',
+			'Cloudflare',
+			'GitHub Actions'
 		],
 		links: [
 			{ label: 'View on GitHub', href: 'https://github.com/ScroSync/ScroSync', primary: true },
@@ -196,7 +225,7 @@ export const projects: Project[] = [
 			'Built with SvelteKit, Svelte 5 runes and Tailwind CSS 4',
 			'GitHub activity loaded live in the browser and refreshed every hour, no token'
 		],
-		tools: ['SvelteKit', 'TypeScript', 'JavaScript', 'Git & GitHub'],
+		tools: ['SvelteKit', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'Cloudflare', 'Git & GitHub'],
 		links: [
 			{ label: 'View on GitHub', href: 'https://github.com/Kallz02/Portfolio/', primary: true },
 			{ label: 'akshayk.dev', href: 'https://akshayk.dev/' }

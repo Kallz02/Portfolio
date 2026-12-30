@@ -104,15 +104,8 @@
 		object-fit: cover;
 		object-position: top;
 		border: 1px solid var(--soft);
-		filter: grayscale(1);
-		transition: filter 300ms;
-	}
-	.tab:hover .thumb,
-	.tab:focus-visible .thumb {
-		filter: grayscale(0);
 	}
 	.tab.active .thumb {
-		filter: none;
 		outline: 2px solid var(--ink);
 		outline-offset: -2px;
 	}
