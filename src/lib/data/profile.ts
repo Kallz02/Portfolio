@@ -21,7 +21,11 @@ export const profile = {
 	status: [
 		{ label: 'Now', value: 'Asst. Application Software Engineer, Signify', live: true },
 		{ label: 'Focus', value: 'Web · Mobile · APIs' },
-		{ label: 'Stack', value: 'Java · Kotlin · Spring Boot' }
+		{
+			label: 'Stack',
+			value:
+				'Rust\u00a0· Go\u00a0· TypeScript\u00a0· Flutter\u00a0· Java\u00a0· Kotlin\u00a0· Spring Boot'
+		}
 	],
 	links: [
 		{ label: 'Email', value: email, href: `mailto:${email}`, icon: icons.gmail },
