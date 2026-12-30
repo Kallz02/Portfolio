@@ -37,8 +37,9 @@ Updated every design round. Undecided items stay listed, with their options, unt
 | 18  | Full page under Open | **E Ridges** picked: ridge pictures under Capabilities, Timeline and Activity as well (others kept: A Bold, B Calm, C Grid, D Middle)                                                                                                                                                          | `page-options.figcraft`, `exports-pages/` (`build_pages.py`)                   |
 | 19  | Variation of E       | **E6 Big** picked: huge grey section numbers and larger tool names (others kept: E1 Mist, E2 Night, E3 Descent, E4 Horizon, E5 Glass)                                                                                                                                                          | `ridge-options.figcraft`, `exports-ridges/` (`build_ridges.py`)                |
 | 20  | Background of E6     | **1 Descent** picked for the site and the GitHub README, and built in `src/` on 24 Dec 2026 as three pictures (top, repeating middle, foot) so it fits any page height (others kept: 2 Mist, 3 Night, 4 Flat, 5 Moon, 6 Summit, 7 Cloud, 8 Lines), each dark and light; elements stay the same | `background-options.figcraft`, `exports-backgrounds/` (`build_backgrounds.py`) |
+| 21  | Recent (Activity)    | **T4 Commit graph** picked and built in `src/`: one line per repo, one dot per run of commits, runs open and close (others kept: A Day log, B Project columns, C Headline, D Year bars, E Barcode, T1 GitHub months, T2 Day timeline, T3 Project timeline)                                     | `exports-recent/`                                                              |
 
-The option files of rounds 15 to 20 (about 60 MB) stay on the Mac and are not in git.
+The option files of rounds 15 to 21 (about 60 MB) stay on the Mac and are not in git.
 
 Files: `portfolio.figcraft` — the final design (desktop OLED, desktop light, tool → project flow, mobile timeline). PNGs in `exports/`. Build: `build_final.py` (imports the older round scripts as libraries). Old rounds moved to the Trash on 30 Nov 2026.
 

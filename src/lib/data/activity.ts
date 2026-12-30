@@ -18,7 +18,17 @@ export type Activity = {
 	longestStreak: number;
 	topLanguage: string;
 	languages: { name: string; pct: number }[];
-	recent: { sha: string; date: string; repo: string; message: string; url: string }[];
+	/** Newest first. A run = commits in a row in the same repo; dates are 'YYYY-MM-DDTHH:MM'. */
+	recent: {
+		id: string;
+		repo: string;
+		language: string | null;
+		/** Date of the oldest commit; the newest is `commits[0].date`. */
+		from: string;
+		/** All commits in the run; `commits` holds only the newest ones. */
+		count: number;
+		commits: { sha: string; date: string; kind: string; message: string; url: string }[];
+	}[];
 };
 
 function sampleWeeks(): number[][] {
@@ -45,32 +55,41 @@ export const sampleActivity: Activity = {
 	],
 	recent: [
 		{
-			sha: 'fe8cbcb',
-			date: '2026-11-29',
+			id: 'sample',
 			repo: 'Kallz02/Portfolio',
-			message: 'Upgrade to Tailwind CSS 4 and drop material-tailwind',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: '7a233d6',
-			date: '2026-11-29',
-			repo: 'Kallz02/Portfolio',
-			message: 'Remove blog and email backend, upgrade to Svelte 5 + SvelteKit 3',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: 'ef67291',
-			date: '2024-06-04',
-			repo: 'Kallz02/Portfolio',
-			message: 'Fix responsiveness and new post errors',
-			url: 'https://github.com/Kallz02/Portfolio'
-		},
-		{
-			sha: '7c16323',
-			date: '2024-02-24',
-			repo: 'Kallz02/Portfolio',
-			message: 'Some changes',
-			url: 'https://github.com/Kallz02/Portfolio'
+			language: 'Svelte',
+			from: '2024-02-24T12:00',
+			count: 4,
+			commits: [
+				{
+					sha: 'fe8cbcb',
+					date: '2026-11-29T12:00',
+					kind: '',
+					message: 'Upgrade to Tailwind CSS 4 and drop material-tailwind',
+					url: 'https://github.com/Kallz02/Portfolio'
+				},
+				{
+					sha: '7a233d6',
+					date: '2026-11-29T12:00',
+					kind: '',
+					message: 'Remove blog and email backend, upgrade to Svelte 5 + SvelteKit 3',
+					url: 'https://github.com/Kallz02/Portfolio'
+				},
+				{
+					sha: 'ef67291',
+					date: '2024-06-04T12:00',
+					kind: '',
+					message: 'Fix responsiveness and new post errors',
+					url: 'https://github.com/Kallz02/Portfolio'
+				},
+				{
+					sha: '7c16323',
+					date: '2024-02-24T12:00',
+					kind: '',
+					message: 'Some changes',
+					url: 'https://github.com/Kallz02/Portfolio'
+				}
+			]
 		}
 	]
 };

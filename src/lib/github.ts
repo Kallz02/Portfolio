@@ -108,30 +108,94 @@ async function countCommits(
 	return last ? Number(last[1]) : (await res.json()).length; // no link header: 0 or 1 commit
 }
 
-/**
- * Four recent commits from any public repo, organizations included: the newest one of each repo in
- * the last 100 commits, then the next newest, so one busy repo does not hide the others.
- */
-async function loadRecent(fetchFn: typeof globalThis.fetch): Promise<Activity['recent']> {
-	const items = await search<GhCommit>(
+const yearAgo = () => new Date(Date.now() - 365 * DAY_MS).toISOString().slice(0, 10);
+
+/** Public repos, own and in organizations, pushed to in the last year; the newest push first. */
+function loadRepos(fetchFn: typeof globalThis.fetch): Promise<GhRepo[]> {
+	const owners = [`user:${USER}`, ...githubOrgs.map((org) => `org:${org}`)].join(' ');
+	return search<GhRepo>(
 		fetchFn,
-		'commits',
-		`author:${USER}`,
-		'sort=author-date&order=desc&per_page=100'
+		'repositories',
+		`${owners} pushed:>=${yearAgo()}`,
+		'sort=updated&per_page=100'
 	);
+}
+
+/** Conventional-commit prefix → the label shown beside the message. */
+const KINDS = new Map([
+	['feat', 'Feature'],
+	['fix', 'Fix'],
+	['ui', 'Design'],
+	['perf', 'Speed'],
+	['refactor', 'Refactor'],
+	['docs', 'Docs'],
+	['test', 'Tests'],
+	['build', 'Build'],
+	['ci', 'Build'],
+	['chore', 'Chore']
+]);
+
+/** "fix(app): stop the tap (#12)" → kind "Fix", message "Stop the tap". */
+function parseMessage(raw: string): { kind: string; message: string } {
+	const title = raw.split('\n')[0].replace(/ \(#\d+\)$/, '');
+	const [, prefix = '', rest = ''] = title.match(/^(\w+)(?:\([^)]*\))?!?: (.+)$/) ?? [];
+	const kind = KINDS.get(prefix.toLowerCase()) ?? '';
+	// capitalize the first word, but leave names such as "iOS" alone
+	const message = (kind ? rest : title).replace(
+		/^[a-z]+(?![A-Za-z])/,
+		(word) => word[0].toUpperCase() + word.slice(1)
+	);
+	return { kind, message };
+}
+
+const LOADED = 100;
+const RUNS = 9;
+const COMMITS_PER_RUN = 6;
+
+/**
+ * My newest commits in any public repo, organizations included, as runs: commits in a row in the
+ * same repo. Each run keeps its newest commits and counts the rest.
+ */
+async function loadRecent(
+	fetchFn: typeof globalThis.fetch,
+	repos: Promise<GhRepo[]>
+): Promise<Activity['recent']> {
+	const [items, known] = await Promise.all([
+		search<GhCommit>(
+			fetchFn,
+			'commits',
+			`author:${USER}`,
+			`sort=author-date&order=desc&per_page=${LOADED}`
+		),
+		repos.catch((): GhRepo[] => []) // only the lane colours need them
+	]);
 	if (items.length < 1) throw new Error('no commits found');
-	const repos = items.map((c) => c.repository.full_name);
-	const newest = items.filter((_, i) => repos.indexOf(repos[i]) === i);
-	const picked = [...new Set([...newest, ...items])].slice(0, 4);
-	return items
-		.filter((c) => picked.includes(c))
-		.map((c) => ({
-			sha: c.sha.slice(0, 7),
-			date: c.commit.author.date.slice(0, 10),
-			repo: c.repository.full_name,
-			message: c.commit.message.split('\n')[0],
-			url: c.html_url
-		}));
+
+	const runs: Activity['recent'] = [];
+	for (const c of items) {
+		const repo = c.repository.full_name;
+		const date = c.commit.author.date.slice(0, 16); // my local time, as GitHub sends it
+		let run = runs.at(-1);
+		if (!run || run.repo !== repo) {
+			const language = known.find((r) => r.full_name === repo)?.language ?? null;
+			run = { id: '', repo, language, from: date, count: 0, commits: [] };
+			runs.push(run);
+		}
+		run.id = c.html_url; // the oldest commit: stays the same when the run grows
+		run.from = date;
+		run.count++;
+		if (run.commits.length < COMMITS_PER_RUN) {
+			run.commits.push({
+				sha: c.sha.slice(0, 7),
+				date,
+				...parseMessage(c.commit.message),
+				url: c.html_url
+			});
+		}
+	}
+	// The oldest run may go on past the commits loaded, so its count would be wrong.
+	if (items.length === LOADED && runs.length > 1) runs.pop();
+	return runs.slice(0, RUNS);
 }
 
 /**
@@ -139,18 +203,12 @@ async function loadRecent(fetchFn: typeof globalThis.fetch): Promise<Activity['r
  * weighted by my commits there. Top four plus "Other".
  */
 async function loadLanguages(
-	fetchFn: typeof globalThis.fetch
+	fetchFn: typeof globalThis.fetch,
+	allRepos: Promise<GhRepo[]>
 ): Promise<Pick<Activity, 'languages' | 'topLanguage'>> {
-	const since = new Date(Date.now() - 365 * DAY_MS).toISOString().slice(0, 10);
-	const owners = [`user:${USER}`, ...githubOrgs.map((org) => `org:${org}`)].join(' ');
-	const items = await search<GhRepo>(
-		fetchFn,
-		'repositories',
-		`${owners} pushed:>=${since}`,
-		'sort=updated&per_page=100'
-	);
+	const since = yearAgo();
 	// shortcut: 20 repos, one call each out of 60 an hour; use a token once more are active.
-	const repos = items.filter((r) => r.language).slice(0, 20);
+	const repos = (await allRepos).filter((r) => r.language).slice(0, 20);
 
 	const counts = new Map<string, number>();
 	let total = 0;
@@ -182,10 +240,11 @@ export async function loadActivity(
 	fetchFn: typeof globalThis.fetch,
 	fallback: Activity = sampleActivity
 ): Promise<Activity> {
+	const repos = loadRepos(fetchFn);
 	const [contributions, recent, { languages, topLanguage }] = await Promise.all([
 		loadContributions(fetchFn).catch(() => null),
-		loadRecent(fetchFn).catch(() => fallback.recent),
-		loadLanguages(fetchFn).catch(() => fallback)
+		loadRecent(fetchFn, repos).catch(() => fallback.recent),
+		loadLanguages(fetchFn, repos).catch(() => fallback)
 	]);
 
 	return {

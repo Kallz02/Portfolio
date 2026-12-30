@@ -56,7 +56,7 @@
 		</ActivityRow>
 
 		<ActivityRow label="Recent">
-			<RecentCommits commits={a.recent} />
+			<RecentCommits runs={a.recent} />
 		</ActivityRow>
 	</div>
 </section>

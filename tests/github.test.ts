@@ -17,10 +17,10 @@ function contributionDays() {
 	});
 }
 
-const commit = (sha: string, date: string, repo: string) => ({
+const commit = (sha: string, date: string, repo: string, message = sha) => ({
 	sha: sha.padEnd(40, '0'),
 	html_url: `https://github.com/${repo}/commit/${sha}`,
-	commit: { message: `${sha}\nbody`, author: { date } },
+	commit: { message: `${message}\nbody`, author: { date } },
 	repository: { full_name: repo }
 });
 
@@ -56,7 +56,7 @@ test('search rate-limited: commits and languages keep the fallback, not the samp
 	const fallback: Activity = {
 		...sampleActivity,
 		topLanguage: 'Build-time language',
-		recent: [{ sha: 'b', date: '2026-12-01', repo: 'x/y', message: 'build data', url: 'u' }]
+		recent: [{ ...sampleActivity.recent[0], id: 'build data' }]
 	};
 	const a = await loadActivity(fakeFetch({ 'github-contributions-api': contributions }), fallback);
 	assert.equal(a.source, 'github');
@@ -69,12 +69,10 @@ test('organization repos: commits are listed and weigh the language mix', async 
 		fakeFetch({
 			'sort=author-date': {
 				items: [
-					commit('late', '2026-12-01T23:00:00.000+05:30', 'org/a'),
-					commit('a2', '2026-12-01T22:00:00.000+05:30', 'org/a'),
-					commit('a3', '2026-12-01T21:00:00.000+05:30', 'org/a'),
-					commit('a4', '2026-12-01T20:00:00.000+05:30', 'org/a'),
-					commit('a5', '2026-12-01T19:00:00.000+05:30', 'org/a'),
-					commit('early', '2026-12-01T01:00:00.000+05:30', 'u/b')
+					commit('a2', '2026-12-02T01:00:00.000+05:30', 'org/a'),
+					commit('a1', '2026-12-01T23:00:00.000+05:30', 'org/a'),
+					commit('b1', '2026-12-01T22:00:00.000+05:30', 'u/b'),
+					commit('a0', '2026-12-01T21:00:00.000+05:30', 'org/a')
 				]
 			},
 			'/search/repositories': {
@@ -93,19 +91,50 @@ test('organization repos: commits are listed and weigh the language mix', async 
 		})
 	);
 	assert.deepEqual(
-		a.recent.map((c) => [c.repo, c.message, c.date]),
+		a.recent.map((r) => [r.repo, r.language, r.count, r.from, r.commits.map((c) => c.sha)]),
 		[
-			['org/a', 'late', '2026-12-01'],
-			['org/a', 'a2', '2026-12-01'],
-			['org/a', 'a3', '2026-12-01'],
-			['u/b', 'early', '2026-12-01']
+			['org/a', 'Rust', 2, '2026-12-01T23:00', ['a200000', 'a100000']],
+			['u/b', 'Kotlin', 1, '2026-12-01T22:00', ['b100000']],
+			['org/a', 'Rust', 1, '2026-12-01T21:00', ['a000000']]
 		]
 	);
+	assert.equal(a.recent[0].id, 'https://github.com/org/a/commit/a1');
 	assert.deepEqual(a.languages, [
 		{ name: 'Rust', pct: 75 },
 		{ name: 'Kotlin', pct: 25 }
 	]);
 	assert.equal(a.topLanguage, 'Rust');
+});
+
+test('recent runs: prefixes become labels, long runs are cut, a cut-off run is dropped', async () => {
+	const messages = [
+		'fix(app): stop the tap (#12)',
+		'feat!: iOS app',
+		'Merge branch: one',
+		'wip: try it',
+		'',
+		...Array.from({ length: 5 }, () => 'docs: x')
+	];
+	const at = '2026-12-01T12:00:00.000+05:30';
+	const items = [
+		...messages.map((m, i) => commit(`a${i}`, at, 'org/a', m)),
+		...Array.from({ length: 90 }, (_, i) => commit(`b${i}`, at, 'u/b'))
+	];
+	const { recent } = await loadActivity(fakeFetch({ 'sort=author-date': { items } }));
+	assert.equal(recent.length, 1, 'u/b may go on past the 100 loaded commits');
+	assert.equal(recent[0].count, 10);
+	assert.equal(recent[0].language, null, 'the repo search failed: only the colour is missing');
+	assert.deepEqual(
+		recent[0].commits.map((c) => [c.kind, c.message]),
+		[
+			['Fix', 'Stop the tap'],
+			['Feature', 'iOS app'],
+			['', 'Merge branch: one'],
+			['', 'Wip: try it'],
+			['', ''],
+			['Docs', 'X']
+		]
+	);
 });
 
 test('browser cache: reused within a deploy, dropped by a new one', async () => {
@@ -127,6 +156,6 @@ test('browser cache: reused within a deploy, dropped by a new one', async () => 
 });
 
 test('sample commits have unique shas (RecentCommits keys on sha)', () => {
-	const shas = sampleActivity.recent.map((c) => c.sha);
+	const shas = sampleActivity.recent.flatMap((r) => r.commits.map((c) => c.sha));
 	assert.equal(new Set(shas).size, shas.length);
 });
