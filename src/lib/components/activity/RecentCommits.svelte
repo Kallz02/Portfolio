@@ -17,7 +17,7 @@
 		});
 </script>
 
-{#each commits as commit, i (commit.sha)}
+{#each commits as commit, i (commit.repo + commit.sha)}
 	<a
 		class="commit"
 		href={commit.url}

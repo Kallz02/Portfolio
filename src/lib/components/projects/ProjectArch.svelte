@@ -1,5 +1,5 @@
 <!--
-	Architecture diagram for projects that have `arch` (Neutrafi):
+	Architecture diagram for projects that have `arch`:
 	three clients → one hub → one base. Pure CSS connectors, no SVG.
 -->
 <script lang="ts">

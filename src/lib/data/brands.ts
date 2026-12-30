@@ -11,6 +11,8 @@ const languageColours: Record<string, string> = {
 	Java: '#e0873a',
 	Swift: '#f05138',
 	Dart: '#2bb7c9',
+	Rust: '#dea584',
+	Go: '#00add8',
 	'C++': '#f34b7d',
 	Shell: '#89e051',
 	'Jupyter Notebook': '#da5b0b'

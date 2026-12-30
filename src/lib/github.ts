@@ -4,12 +4,16 @@
  *
  *   contributions  github-contributions-api.jogruber.de (free, CORS-enabled; github.com's own
  *                  contributions page blocks browsers)
- *   repos, commits api.github.com (CORS-enabled; 60 unauthenticated calls / hour / visitor IP)
+ *   repos, commits api.github.com (CORS-enabled; unauthenticated limits per visitor IP: 10 searches
+ *                  / minute, 60 other calls / hour)
+ *
+ * Commits and languages cover public work in organizations too. Private repos only count towards
+ * the calendar and its total, as on the GitHub profile.
  *
  * Every request is time-boxed to 6 s and every part falls back to `sampleActivity`,
  * so `loadActivity` never throws. In the browser use `loadActivityCached`.
  */
-import { githubUser, sampleActivity, type Activity } from '#lib/data/activity.ts';
+import { githubOrgs, githubUser, sampleActivity, type Activity } from '#lib/data/activity.ts';
 
 const TIMEOUT_MS = 6000;
 const DAY_MS = 86_400_000;
@@ -17,34 +21,37 @@ const USER = githubUser;
 
 type ContributionDay = { date: string; level: number };
 
-type GhRepo = { fork?: boolean; language?: string | null; full_name?: string };
+type GhRepo = { language: string | null; full_name: string };
 type GhCommit = {
 	sha: string;
 	html_url: string;
 	commit: { message: string; author: { date: string } };
+	repository: { full_name: string };
 };
 
 // Accept is CORS-safelisted, so browsers send these calls without a preflight.
 const GH_HEADERS = { Accept: 'application/vnd.github+json' };
 
-/** GET a URL as text. Throws on network error, timeout or a non-2xx status. */
-async function getText(
+/** GET a URL. Throws on network error, timeout or a non-2xx status. */
+async function get(
 	fetchFn: typeof globalThis.fetch,
 	url: string,
 	headers?: Record<string, string>
-): Promise<string> {
+): Promise<Response> {
 	const res = await fetchFn(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
 	if (!res.ok) throw new Error(`GET ${url} → ${res.status}`);
-	return res.text();
+	return res;
 }
 
 /** Contributions calendar for the last year: daily levels (0–4), total and longest streak. */
 async function loadContributions(
 	fetchFn: typeof globalThis.fetch
 ): Promise<Pick<Activity, 'weeks' | 'total' | 'longestStreak' | 'asOf'>> {
-	const json = JSON.parse(
-		await getText(fetchFn, `https://github-contributions-api.jogruber.de/v4/${USER}?y=last`)
-	) as { total?: { lastYear?: number }; contributions?: ContributionDay[] };
+	const res = await get(fetchFn, `https://github-contributions-api.jogruber.de/v4/${USER}?y=last`);
+	const json = (await res.json()) as {
+		total?: { lastYear?: number };
+		contributions?: ContributionDay[];
+	};
 	const days = (json.contributions ?? []).filter(
 		(d) => d.date <= new Date().toISOString().slice(0, 10)
 	);
@@ -78,67 +85,85 @@ async function loadContributions(
 	return { weeks, total, longestStreak, asOf: recent[recent.length - 1].date };
 }
 
-/** Public repos, most recently pushed first. */
-async function loadRepos(fetchFn: typeof globalThis.fetch): Promise<GhRepo[]> {
-	const repos = JSON.parse(
-		await getText(
-			fetchFn,
-			`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`,
-			GH_HEADERS
-		)
-	) as GhRepo[];
-	if (!Array.isArray(repos)) throw new Error('repos payload is not an array');
-	return repos.filter((r) => !r.fork);
+/** The first page of a GitHub search. */
+async function search<T>(
+	fetchFn: typeof globalThis.fetch,
+	what: 'commits' | 'repositories',
+	q: string,
+	params: string
+): Promise<T[]> {
+	const url = `https://api.github.com/search/${what}?q=${encodeURIComponent(q)}&${params}`;
+	return (await (await get(fetchFn, url, GH_HEADERS)).json()).items;
+}
+
+/** How many commits I made in `repo` since `since`: one commit per page, so the last page number. */
+async function countCommits(
+	fetchFn: typeof globalThis.fetch,
+	repo: string,
+	since: string
+): Promise<number> {
+	const url = `https://api.github.com/repos/${repo}/commits?author=${USER}&since=${since}&per_page=1`;
+	const res = await get(fetchFn, url, GH_HEADERS);
+	const last = res.headers.get('link')?.match(/[?&]page=(\d+)>; rel="last"/);
+	return last ? Number(last[1]) : (await res.json()).length; // no link header: 0 or 1 commit
 }
 
 /**
- * The four newest commits across the three most recently pushed repos (own repos, no author
- * filter: commits made from an email not linked to GitHub would otherwise be skipped).
- * (Public PushEvents no longer carry commit lists, so this asks each repo directly.)
+ * Four recent commits from any public repo, organizations included: the newest one of each repo in
+ * the last 100 commits, then the next newest, so one busy repo does not hide the others.
  */
-async function loadRecent(
-	fetchFn: typeof globalThis.fetch,
-	repos: GhRepo[]
-): Promise<Activity['recent']> {
-	const names = repos.flatMap((r) => (r.full_name ? [r.full_name] : [])).slice(0, 3);
-	const lists = await Promise.all(
-		names.map(async (repo) => {
-			try {
-				const url = `https://api.github.com/repos/${repo}/commits?per_page=4`;
-				return (JSON.parse(await getText(fetchFn, url, GH_HEADERS)) as GhCommit[]).map((c) => ({
-					sha: c.sha.slice(0, 7),
-					date: c.commit.author.date,
-					repo,
-					message: c.commit.message.split('\n')[0],
-					url: c.html_url
-				}));
-			} catch {
-				return [];
-			}
-		})
+async function loadRecent(fetchFn: typeof globalThis.fetch): Promise<Activity['recent']> {
+	const items = await search<GhCommit>(
+		fetchFn,
+		'commits',
+		`author:${USER}`,
+		'sort=author-date&order=desc&per_page=100'
 	);
-	const recent = lists
-		.flat()
-		// Sort on the full timestamp so same-day commits from different repos keep their order.
-		.sort((a, b) => b.date.localeCompare(a.date))
-		.slice(0, 4)
-		.map((c) => ({ ...c, date: c.date.slice(0, 10) }));
-	if (recent.length < 1) throw new Error('no commits found');
-	return recent;
+	if (items.length < 1) throw new Error('no commits found');
+	const repos = items.map((c) => c.repository.full_name);
+	const newest = items.filter((_, i) => repos.indexOf(repos[i]) === i);
+	const picked = [...new Set([...newest, ...items])].slice(0, 4);
+	return items
+		.filter((c) => picked.includes(c))
+		.map((c) => ({
+			sha: c.sha.slice(0, 7),
+			date: c.commit.author.date.slice(0, 10),
+			repo: c.repository.full_name,
+			message: c.commit.message.split('\n')[0],
+			url: c.html_url
+		}));
 }
 
-/** Language mix across non-fork repositories: top four plus "Other". */
-function loadLanguages(repos: GhRepo[]): Pick<Activity, 'languages' | 'topLanguage'> {
+/**
+ * Language mix of the last year's commits, own and organization repos: each repo's main language,
+ * weighted by my commits there. Top four plus "Other".
+ */
+async function loadLanguages(
+	fetchFn: typeof globalThis.fetch
+): Promise<Pick<Activity, 'languages' | 'topLanguage'>> {
+	const since = new Date(Date.now() - 365 * DAY_MS).toISOString().slice(0, 10);
+	const owners = [`user:${USER}`, ...githubOrgs.map((org) => `org:${org}`)].join(' ');
+	const items = await search<GhRepo>(
+		fetchFn,
+		'repositories',
+		`${owners} pushed:>=${since}`,
+		'sort=updated&per_page=100'
+	);
+	// shortcut: 20 repos, one call each out of 60 an hour; use a token once more are active.
+	const repos = items.filter((r) => r.language).slice(0, 20);
+
 	const counts = new Map<string, number>();
 	let total = 0;
-	for (const repo of repos) {
-		if (!repo.language) continue;
-		counts.set(repo.language, (counts.get(repo.language) ?? 0) + 1);
-		total++;
-	}
+	await Promise.all(
+		repos.map(async ({ full_name, language }) => {
+			const commits = await countCommits(fetchFn, full_name, since);
+			counts.set(language!, (counts.get(language!) ?? 0) + commits);
+			total += commits;
+		})
+	);
 	if (total === 0) throw new Error('no languages found');
 
-	const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+	const ranked = [...counts.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
 	const top = ranked
 		.slice(0, 4)
 		.map(([name, count]) => ({ name, pct: Math.round((count / total) * 100) }));
@@ -157,17 +182,11 @@ export async function loadActivity(
 	fetchFn: typeof globalThis.fetch,
 	fallback: Activity = sampleActivity
 ): Promise<Activity> {
-	const [contributions, repos] = await Promise.all([
+	const [contributions, recent, { languages, topLanguage }] = await Promise.all([
 		loadContributions(fetchFn).catch(() => null),
-		loadRepos(fetchFn).catch((): GhRepo[] => [])
+		loadRecent(fetchFn).catch(() => fallback.recent),
+		loadLanguages(fetchFn).catch(() => fallback)
 	]);
-	const recent = await loadRecent(fetchFn, repos).catch(() => fallback.recent);
-	let languages: Pick<Activity, 'languages' | 'topLanguage'>;
-	try {
-		languages = loadLanguages(repos);
-	} catch {
-		languages = { languages: fallback.languages, topLanguage: fallback.topLanguage };
-	}
 
 	return {
 		source: contributions ? 'github' : 'sample',
@@ -175,8 +194,8 @@ export async function loadActivity(
 		weeks: contributions?.weeks ?? fallback.weeks,
 		total: contributions?.total ?? fallback.total,
 		longestStreak: contributions?.longestStreak ?? fallback.longestStreak,
-		topLanguage: languages.topLanguage,
-		languages: languages.languages,
+		topLanguage,
+		languages,
 		recent
 	};
 }
@@ -186,7 +205,7 @@ const CACHE_MS = 3_600_000;
 
 /**
  * Browser only. `loadActivity`, cached in localStorage for an hour so reloads don't spend the
- * visitor's 60 GitHub calls / hour. Parts that fail keep `fallback` (the build data).
+ * visitor's GitHub calls. Parts that fail keep `fallback` (the build data).
  * Resolves `null` when GitHub was unreachable: keep the build data.
  */
 export async function loadActivityCached(

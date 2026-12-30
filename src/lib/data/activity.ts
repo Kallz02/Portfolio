@@ -5,6 +5,9 @@
 
 export const githubUser = 'Kallz02';
 
+/** Organizations whose public repos count in the language mix (my membership is private, so GitHub cannot list them). */
+export const githubOrgs = ['Neutrafi', 'SyncterOrg', 'ScroSync'];
+
 export type Activity = {
 	source: 'github' | 'sample';
 	/** 'YYYY-MM-DD' of the last heatmap cell (build day). */

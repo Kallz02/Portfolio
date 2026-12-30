@@ -17,19 +17,22 @@ function contributionDays() {
 	});
 }
 
-const commit = (sha: string, date: string) => ({
+const commit = (sha: string, date: string, repo: string) => ({
 	sha: sha.padEnd(40, '0'),
-	html_url: `https://github.com/x/${sha}`,
-	commit: { message: `${sha}\nbody`, author: { date } }
+	html_url: `https://github.com/${repo}/commit/${sha}`,
+	commit: { message: `${sha}\nbody`, author: { date } },
+	repository: { full_name: repo }
 });
 
 /** A fake fetch that answers each URL from `routes`; anything missing is a 403. */
 function fakeFetch(routes: Record<string, unknown>): typeof fetch {
 	return (async (input: string | URL | Request) => {
-		const url = String(input);
+		const url = decodeURIComponent(String(input));
 		const key = Object.keys(routes).find((k) => url.includes(k));
 		return key
-			? new Response(JSON.stringify(routes[key]), { status: 200 })
+			? routes[key] instanceof Response
+				? routes[key]
+				: new Response(JSON.stringify(routes[key]), { status: 200 })
 			: new Response('rate limited', { status: 403 });
 	}) as typeof fetch;
 }
@@ -49,7 +52,7 @@ test('contributions: last week holds asOf, streak counts consecutive days', asyn
 	assert.deepEqual(last.slice(wd + 1), [0, 0, 0], 'days after asOf are empty padding');
 });
 
-test('repos rate-limited: commits and languages keep the fallback, not the sample', async () => {
+test('search rate-limited: commits and languages keep the fallback, not the sample', async () => {
 	const fallback: Activity = {
 		...sampleActivity,
 		topLanguage: 'Build-time language',
@@ -61,28 +64,48 @@ test('repos rate-limited: commits and languages keep the fallback, not the sampl
 	assert.equal(a.topLanguage, 'Build-time language');
 });
 
-test('recent commits: same-day commits sort by time across repos', async () => {
+test('organization repos: commits are listed and weigh the language mix', async () => {
 	const a = await loadActivity(
 		fakeFetch({
-			'/repos?': [
-				{ full_name: 'u/a', language: 'TypeScript' },
-				{ full_name: 'u/b', language: 'Kotlin' }
-			],
-			'/repos/u/a/commits': [commit('early', '2026-12-01T01:00:00Z')],
-			'/repos/u/b/commits': [commit('late', '2026-12-01T23:00:00Z')]
+			'sort=author-date': {
+				items: [
+					commit('late', '2026-12-01T23:00:00.000+05:30', 'org/a'),
+					commit('a2', '2026-12-01T22:00:00.000+05:30', 'org/a'),
+					commit('a3', '2026-12-01T21:00:00.000+05:30', 'org/a'),
+					commit('a4', '2026-12-01T20:00:00.000+05:30', 'org/a'),
+					commit('a5', '2026-12-01T19:00:00.000+05:30', 'org/a'),
+					commit('early', '2026-12-01T01:00:00.000+05:30', 'u/b')
+				]
+			},
+			'/search/repositories': {
+				items: [
+					{ full_name: 'org/a', language: 'Rust' },
+					{ full_name: 'u/b', language: 'Kotlin' },
+					{ full_name: 'org/docs', language: null }
+				]
+			},
+			'/repos/org/a/commits': new Response('[{}]', {
+				headers: {
+					link: '<https://api.github.com/x?per_page=1&page=2>; rel="next", <https://api.github.com/x?per_page=1&page=3>; rel="last"'
+				}
+			}),
+			'/repos/u/b/commits': [{}] // one page, no link header
 		})
 	);
 	assert.deepEqual(
-		a.recent.map((c) => [c.message, c.date]),
+		a.recent.map((c) => [c.repo, c.message, c.date]),
 		[
-			['late', '2026-12-01'],
-			['early', '2026-12-01']
+			['org/a', 'late', '2026-12-01'],
+			['org/a', 'a2', '2026-12-01'],
+			['org/a', 'a3', '2026-12-01'],
+			['u/b', 'early', '2026-12-01']
 		]
 	);
 	assert.deepEqual(a.languages, [
-		{ name: 'TypeScript', pct: 50 },
-		{ name: 'Kotlin', pct: 50 }
+		{ name: 'Rust', pct: 75 },
+		{ name: 'Kotlin', pct: 25 }
 	]);
+	assert.equal(a.topLanguage, 'Rust');
 });
 
 test('sample commits have unique shas (RecentCommits keys on sha)', () => {

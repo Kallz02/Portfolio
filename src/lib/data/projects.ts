@@ -6,6 +6,12 @@ import nfDesktop from '#lib/pics/neutrafi-desktop.webp';
 import nfPhone from '#lib/pics/neutrafi-phone.webp';
 import nfPlugin from '#lib/pics/neutrafi-plugin.webp';
 import portShot from '#lib/pics/port.webp';
+import ssExtension from '#lib/pics/scrosync-extension.webp';
+import ssPhone from '#lib/pics/scrosync-phone.webp';
+import ssWeb from '#lib/pics/scrosync-web.webp';
+import syDesktop from '#lib/pics/syncter-desktop.webp';
+import syPhone from '#lib/pics/syncter-phone.webp';
+import syWeb from '#lib/pics/syncter-web.webp';
 import { stack } from './stack.ts';
 
 export type Project = {
@@ -20,7 +26,7 @@ export type Project = {
 	/** Tools from `stack` (and a few extra) used in this project. Drives the Capabilities → Projects link. */
 	tools: string[];
 	links: { label: string; href: string; primary?: boolean }[];
-	/** Neutrafi only: architecture diagram + client screenshots. Other projects show `thumb` large. */
+	/** Architecture diagram + client screenshots (exactly three clients). Projects without it show `thumb` large. */
 	arch?: {
 		clients: { name: string; note: string; img: string; href: string }[];
 		hub: { name: string; note: string };
@@ -73,6 +79,107 @@ export const projects: Project[] = [
 			],
 			hub: { name: 'Correction Profile', note: 'EQ · room · headphones' },
 			base: { name: 'Rust audio core', note: 'Core Audio · Windows 11 · PipeWire' }
+		}
+	},
+	{
+		id: 'syncter',
+		name: 'Syncter',
+		sector: 'Backup · Open source',
+		role: 'Solo — design and build',
+		when: '2026 · Pre-release',
+		thumb: syDesktop,
+		overview:
+			'End-to-end encrypted backup and folder sync for storage you already own: a folder, a NAS, Google Drive, OneDrive, Dropbox or any S3 bucket. Built on restic and rclone. Now in pre-release.',
+		did: [
+			'Backup engine in Go, shared by the apps and a command line',
+			'One Flutter app for desktop, phone and web, with the engine as WebAssembly in the browser',
+			'Files encrypted on the device; only what changed is uploaded',
+			'Two-way folder sync with conflict review, and backups as a drive in the file manager'
+		],
+		tools: ['Flutter', 'Dart', 'Go', 'WebAssembly', 'TypeScript', 'Next.js', 'Docker'],
+		links: [
+			{ label: 'View on GitHub', href: 'https://github.com/SyncterOrg/Syncter', primary: true },
+			{ label: 'syncter.com', href: 'https://syncter.com/' },
+			{ label: 'Docs', href: 'https://syncter.com/docs/guide/' }
+		],
+		arch: {
+			clients: [
+				{
+					name: 'Desktop app',
+					note: 'macOS · Windows · Linux',
+					img: syDesktop,
+					href: 'https://syncter.com/'
+				},
+				{
+					name: 'Phone app',
+					note: 'iOS · Android',
+					img: syPhone,
+					href: 'https://syncter.com/docs/guide/getting-started/'
+				},
+				{
+					name: 'Web app',
+					note: 'Cloud storage only',
+					img: syWeb,
+					href: 'https://syncter.com/docs/guide/set-up-a-backup/'
+				}
+			],
+			hub: { name: 'Go engine', note: 'restic · rclone · encryption' },
+			base: { name: 'Your storage', note: 'Folder · NAS · Drive · Dropbox · S3' }
+		}
+	},
+	{
+		id: 'scrosync',
+		name: 'ScroSync',
+		sector: 'Media · Open source',
+		role: 'Solo — design and build',
+		when: '2026',
+		thumb: ssWeb,
+		overview:
+			'One watch history for every screen. ScroSync puts what you watch on streaming services, media servers and players in one library, and keeps the services you link in step.',
+		did: [
+			'One Expo app for iPhone, Android and web',
+			'Browser extension that reads streaming services on the device, so sign-ins never leave it',
+			'Spring Boot and Postgres server, hosted or self-hosted with Docker',
+			'Two-way sync with Plex, Jellyfin, Trakt and more, with an end-to-end encrypted mode'
+		],
+		tools: [
+			'TypeScript',
+			'React',
+			'React Native',
+			'Next.js',
+			'Java',
+			'Spring Boot',
+			'Postgres',
+			'Docker'
+		],
+		links: [
+			{ label: 'View on GitHub', href: 'https://github.com/ScroSync/ScroSync', primary: true },
+			{ label: 'scrosync.com', href: 'https://scrosync.com/' },
+			{ label: 'Docs', href: 'https://scrosync.com/docs' }
+		],
+		arch: {
+			clients: [
+				{
+					name: 'Phone app',
+					note: 'iPhone · Android',
+					img: ssPhone,
+					href: 'https://scrosync.com/docs/guide/connect-on-a-phone'
+				},
+				{
+					name: 'Web app',
+					note: 'Same library, any browser',
+					img: ssWeb,
+					href: 'https://scrosync.com/'
+				},
+				{
+					name: 'Browser extension',
+					note: 'Chrome · Firefox · Safari',
+					img: ssExtension,
+					href: 'https://scrosync.com/docs/guide/connect-on-a-computer'
+				}
+			],
+			hub: { name: 'Sync server', note: 'Spring Boot · Postgres' },
+			base: { name: 'Linked services', note: 'Plex · Jellyfin · Trakt · Stremio' }
 		}
 	},
 	{
